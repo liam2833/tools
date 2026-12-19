@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="liam学习工具">
+<link rel="manifest" href="manifest.webmanifest">
+<title>liam 的学习工具</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#16273b,#0b1220);color:#e9f0f7;font-family:"Microsoft YaHei",-apple-system,system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:22px 16px 50px}
+h1{font-size:24px;margin:6px 0 2px}
+.sub{color:#8fa6bd;font-size:14px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:460px){.grid{grid-template-columns:1fr}}
+a.card{display:block;text-decoration:none;color:inherit;background:#151f2e;border:1px solid #2a3a4d;border-radius:16px;padding:18px;transition:.15s}
+a.card:active{transform:scale(.98)}
+.ic{font-size:30px}.t{font-weight:bold;font-size:17px;margin-top:8px}.d{font-size:13px;color:#9fb0c3;margin-top:4px}
+.sec{margin:26px 4px 10px;font-size:14px;color:#cfe0f0;font-weight:bold}
+.donate{margin-top:30px;background:#151f2e;border:1px solid #2a3a4d;border-radius:18px;padding:20px;text-align:center}
+.donate h3{margin:0 0 6px;font-size:17px}
+.donate p{color:#8fa6bd;font-size:13px;margin:4px 0 14px}
+.donate img{width:200px;max-width:70%;border-radius:12px;border:6px solid #fff;background:#fff}
+.donate .tip{font-size:12px;color:#8fa6bd;margin-top:10px}
+.donate .author{margin-top:14px;font-size:13px;color:#cfe0f0;background:#0d1620;border:1px solid #2a3a4d;border-radius:10px;padding:9px 12px}
+.foot{text-align:center;color:#5b6b7d;font-size:12px;margin-top:26px}
+.sitewrap{position:relative}
+.delx{position:absolute;top:8px;right:10px;color:#8fa6bd;cursor:pointer;font-size:15px;z-index:2}
+.delx:hover{color:#ff8a8a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧭 liam 的学习工具</h1>
+  <p class="sub">考研 / 西医综合 · 自用工具公开版，欢迎白嫖</p>
+
+  <div class="grid">
+    <a class="card" href="workbench.html"><div class="ic">🧭</div><div class="t">考研工作台</div><div class="d">倒计时 · 总/阶段进度 · 番茄钟 · 复盘 · 预估分 · 待办</div></a>
+    <a class="card" href="vocab/index.html"><div class="ic">📖</div><div class="t">口诀单词本</div><div class="d">单词 · 口诀 · 熟词僻义 · 记忆曲线 · 发音</div></a>
+    <a class="card" href="plan/index.html"><div class="ic">🧠</div><div class="t">记忆计划生成器</div><div class="d">艾宾浩斯/自定义 · 按日期/批次 · 待补 · 周视图 · 打印</div></a>
+  </div>
+
+  <div class="sec" style="display:flex;align-items:center">🔗 网站入口 <button class="btn sm" style="margin-left:auto" onclick="addSite()">＋ 添加网站</button></div>
+  <div class="grid" id="siteGrid"></div>
+
+  <div class="donate">
+    <h3>🧧 随意打赏</h3>
+    <p>网页本身不收费；<b>如果你是花钱买的，请去退费</b>。<br>觉得有用的话，随意赏个打赏就好，谢谢～</p>
+    <img src="donate.jpg" alt="支付宝赞赏码">
+    <div class="tip">打开支付宝 → 扫一扫</div>
+    <div class="author">作者：Serendipity ｜ 🍠 小红书：26464529588</div>
+  </div>
+
+  <div class="foot">进度数据只存在你自己浏览器里，不上传、不共享 · Made with ❤️ by Serendipity</div>
+</div>
+<script>
+var SK='share_sites_v1';
+function esc(x){return (x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function getSites(){try{var a=JSON.parse(localStorage.getItem(SK));if(a&&a.length)return a}catch(e){}
+  var def=[{n:'🍠 戒不掉甜食西综刷题网站',u:'https://rray1228.github.io/neike-306-tiku/',d:'内科306 在线题库'},{n:'🅰️ 雅思练习',u:'https://gtiipoi.github.io/ielts-practice/',d:'IELTS Atlas 在线刷题'}];
+  localStorage.setItem(SK,JSON.stringify(def));return def}
+function renderSites(){var a=getSites();document.getElementById('siteGrid').innerHTML=a.map(function(s,i){return '<div class="sitewrap"><a class="card" href="'+esc(s.u)+'" target="_blank" rel="noopener"><div class="t">'+esc(s.n)+'</div>'+(s.d?'<div class="d">'+esc(s.d)+'</div>':'')+'</a><span class="delx" onclick="delSite('+i+')" title="删除">✕</span></div>'}).join('')||'<div class="sub">还没有网站，点右上"＋ 添加网站"</div>'}
+function addSite(){var n=prompt('网站名称（可加 emoji，如 📚 XX题库）：');if(!n)return;var u=prompt('网址：');if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;var a=getSites();a.push({n:n.trim(),u:u.trim(),d:''});localStorage.setItem(SK,JSON.stringify(a));renderSites()}
+function delSite(i){if(!confirm('删除这个网站入口？'))return;var a=getSites();a.splice(i,1);localStorage.setItem(SK,JSON.stringify(a));renderSites()}
+renderSites();
+</script>
+</body>
+</html>

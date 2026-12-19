@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>liam 工作台</title>
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="liam工作台">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0b1220;--card:#151f2e;--line:#2a3a4d;--tx:#e9f0f7;--mut:#8fa6bd;--acc:#5aa9ff;--green:#1f9d5b;--red:#e23b3b;--amber:#e0a23a}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#16273b,#0b1220);color:var(--tx);font-family:"Microsoft YaHei",-apple-system,system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:14px 14px 70px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:20px;margin:0}
+.links{margin-left:auto}.links a{color:var(--acc);text-decoration:none;font-size:13px;margin-left:12px}
+.passed{font-size:12px;color:var(--mut)}.passed b{color:var(--tx)}
+.greet{font-size:15px;color:#cfe0f0;margin:2px 0 12px}
+.quote{background:linear-gradient(135deg,#1c2c42,#151f2e);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.quote .q{font-size:17px;font-style:italic;line-height:1.7}
+.quote .by{font-size:13px;color:var(--amber);margin-top:6px;text-align:right}
+.quote .qbar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}.quote .qbar input{flex:1;min-width:160px}
+.hero{background:linear-gradient(135deg,#13233a,#182a42);border:1px solid var(--line);border-radius:18px;padding:20px 18px;text-align:center;margin-bottom:14px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.school{font-size:32px;font-weight:900;color:#fff;cursor:pointer}
+.school small{font-size:13px;color:var(--mut);font-weight:normal;display:block;margin-bottom:2px}
+.motto{font-size:14px;color:var(--amber);letter-spacing:2px;margin-top:4px;cursor:pointer}
+.cd{margin-top:14px;font-size:18px;color:var(--mut)}
+.cd .big{font-size:56px;font-weight:900;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1}
+.cd .hms{font-size:26px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.awake{font-size:13px;color:var(--mut);margin-top:8px}
+.info{font-size:12px;color:var(--mut);margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:15px;color:#cfe0f0;display:flex;align-items:center;gap:6px}
+.grid{display:grid;gap:14px}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:860px){.g3{grid-template-columns:1fr}}
+.bar{background:#0d1620;border:1px solid var(--line);border-radius:10px;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#2f6fb0,#5aa9ff);transition:width .4s}
+.phase{margin-top:7px}.phase .lab{display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px}
+.phase .lab .nm{color:#b9cadd}.phase .lab .pc{color:var(--mut);font-variant-numeric:tabular-nums}
+.phase .bar{height:7px;border-radius:6px}.phase.cur .nm{color:var(--amber);font-weight:bold}.phase.cur .bar>i{background:linear-gradient(90deg,#b7791f,#f6ad55)}
+.pomod{font-size:46px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.btn{border:none;border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer;color:#fff;background:#2c5282;transition:.15s}.btn:active{transform:scale(.97)}
+.btn.g{background:var(--green)}.btn.r{background:var(--red)}.btn.a{background:var(--amber)}.btn.gray{background:#3a4d60}.btn.sm{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{background:#0d1620;border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:8px 10px;font-size:14px;font-family:inherit}
+textarea{width:100%;min-height:80px;resize:vertical}
+.stat{font-size:13px;color:var(--mut);margin:6px 0;display:flex;justify-content:space-between}.stat b{color:var(--tx);font-size:16px;font-variant-numeric:tabular-nums}
+#pomoCard.bad{background:linear-gradient(135deg,#3a1414,#2a0f0f);border-color:#7a2a2a}#pomoCard.bad .pomod{color:#ff8a8a}
+#pomoCard.ok{background:linear-gradient(135deg,#12351f,#0f2a18);border-color:#2f855a}#pomoCard.ok .pomod{color:#7ee2a8}
+.todayState{font-weight:bold}
+.subjList{margin-top:8px;font-size:13px}.subjList div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--line)}
+table.st{width:100%;border-collapse:collapse;font-size:13px}
+table.st th{color:var(--mut);font-weight:normal;text-align:left;padding:4px}
+table.st td{padding:4px}table.st input{width:100%;padding:5px 7px;font-size:13px}
+.todo{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px dashed var(--line)}.todo .txt{flex:1}.todo.done .txt{text-decoration:line-through;color:var(--mut)}
+.mut{color:var(--mut);font-size:12px}
+details.set,details.data summary{cursor:pointer;color:var(--acc);font-size:14px;padding:6px 2px}
+.setrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:13px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;background:#0d1620;border:1px solid var(--line);color:var(--mut)}
+.kpi{display:flex;gap:10px;flex-wrap:wrap}.kpi .b{flex:1;min-width:120px;background:#0d1620;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .b .n{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.kpi .b .l{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧭 liam 工作台 <span class="mut" style="font-weight:normal;font-size:12px">v5</span></h1>
+    <span class="passed">已过去 <b id="passedDays">0</b> 天 · 全程 <b id="passedPct">0%</b></span>
+    <div class="links"><a href="plan/index.html">🧠 记忆计划</a></div>
+  </header>
+  <div class="greet" id="greet"></div>
+  <div class="row" style="margin-bottom:12px"><a href="plan/index.html" class="btn sm">🧠 打开记忆计划</a></div>
+
+  <div class="quote">
+    <div class="q" id="qText"></div><div class="by" id="qBy"></div>
+    <details class="qbar" style="margin-top:8px"><summary class="mut" style="cursor:pointer;font-size:12px">🔄 换一句 / 自定义语录</summary>
+      <div class="row" style="margin-top:8px"><button class="btn gray sm" onclick="nextQuote()">🔄 换一条</button><input id="qIn" placeholder="添加自定义句子（回车）" style="flex:1;min-width:160px" onkeydown="if(event.key==='Enter')addQuote()"><button class="btn sm" onclick="addQuote()">＋ 加</button></div>
+    </details>
+  </div>
+
+  <div class="hero">
+    <div class="school" onclick="editSchool()"><small>🎯 目标（点击修改）</small><span id="schoolTxt">未设置</span></div>
+    <div class="motto" onclick="editMotto()" id="mottoTxt" title="点击编辑校训/自勉语"></div>
+    <div class="cd"><span id="cdLabel">距考研还剩</span> <span class="big" id="cdD">--</span> 天 <span class="hms" id="cdHMS">--:--:--</span></div>
+    <div class="awake" id="awake">—</div>
+    <div class="info" id="infoLine"></div>
+  </div>
+
+  <div class="card">
+    <h3>📊 总进度 <span class="pill" id="overallPct">0%</span></h3>
+    <div class="bar"><i id="overallBar" style="width:0%;height:26px"></i></div>
+    <div class="mut" style="margin-top:4px" id="rangeTxt"></div>
+    <div id="phases"></div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card bad" id="pomoCard">
+      <h3>🍅 今日番茄钟</h3>
+      <div class="row" style="justify-content:center;margin-bottom:4px"><select id="pomoSubj" onchange="save()"></select><button class="btn gray sm" onclick="addSubject()">＋</button></div>
+      <div class="row" style="justify-content:center;margin-bottom:4px"><select id="pomoMode" onchange="save()" style="font-size:13px"><option value="down">倒计时</option><option value="up">正计时</option></select><input id="pomoMin" type="number" min="1" value="25" style="width:60px">分</div>
+      <div class="pomod" id="pomoDisp">25:00</div>
+      <div class="row" style="justify-content:center;margin-top:6px"><button class="btn g sm" onclick="startP()">▶ 开始</button><button class="btn a sm" onclick="pauseP()">⏸ 暂停</button><button class="btn gray sm" onclick="resetP()">↺ 结束/重置</button><button class="btn sm" id="bellBtn" onclick="askNotif()">🔔 提醒</button></div>
+      <div class="stat" style="justify-content:center;margin-top:12px">今日已学 <b id="todaySec">0</b> / 目标 <b id="goalTxt">480</b> 分</div>
+      <div style="text-align:center"><span class="todayState" id="todayState">未完成</span></div>
+    </div>
+    <div class="card">
+      <h3>⏱ 投入 & 各科</h3>
+      <div class="stat">累计投入 <b id="totalTime">0 时</b></div>
+      <div class="stat">日均 <b id="avgTime">0 时</b> · 有效 <b id="validDays">0 天</b></div>
+      <div class="stat">🔥 连续打卡 <b id="streak">0 天</b></div>
+      <div class="subjList" id="subjList"></div>
+    </div>
+    <div class="card">
+      <h3>🗓 本周</h3>
+      <div class="stat">今天本周第 <b id="weekDay">-</b> 天</div>
+      <div class="stat">本周已/应 <b id="weekDone">0时</b> / <span id="weekGoal">0时</span></div>
+      <div class="stat">本周完成 <b id="weekPct">0%</b></div>
+      <div class="bar" style="height:9px;margin:4px 0 8px"><i id="weekBar" style="width:0%"></i></div>
+      <div class="stat">占总应学时长 <b id="vsTotalPct">0%</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🎯 科目 · 预估分 · 进度</h3>
+    <div class="kpi" style="margin-bottom:10px">
+      <div class="b"><div class="n" id="kTarget">0</div><div class="l">目标总分</div></div>
+      <div class="b"><div class="n" style="color:#5aa9ff" id="kCur">0</div><div class="l">当前估分</div></div>
+      <div class="b"><div class="n" style="color:#f6ad55" id="kGap">0</div><div class="l">还差分</div></div>
+    </div>
+    <table class="st"><thead><tr><th>科目</th><th>目标分</th><th>估分</th><th>目标学时</th><th>累计</th><th>时长%</th><th>内容%</th><th></th></tr></thead><tbody id="subjTable"></tbody></table>
+    <div class="row" style="margin-top:8px"><input id="newSubj" placeholder="新科目名" style="flex:1"><button class="btn sm" onclick="addSubject2()">＋ 加科目</button></div>
+  </div>
+
+  <div class="card">
+    <h3>📈 模考 & 真题</h3>
+    <div class="row" style="margin-bottom:8px"><input type="date" id="mkDate"><input id="mkScore" type="number" placeholder="得分" style="width:76px">/<input id="mkTotal" type="number" placeholder="满分" style="width:66px" value="500"><input id="mkNote" placeholder="备注(哪套卷)" style="flex:1;min-width:110px"><button class="btn sm" onclick="addMock()">＋记模考</button></div>
+    <div id="mockList" class="mut"></div>
+    <div style="margin:12px 0 6px;color:#cfe0f0;font-size:13px">真题 / 资料进度</div>
+    <div class="row"><input id="tkName" placeholder="如 黄皮书/5500" style="width:130px"><input id="tkDone" type="number" placeholder="已完成" style="width:76px">/<input id="tkTotal" type="number" placeholder="总量" style="width:76px"><button class="btn sm" onclick="addTiku()">＋</button></div>
+    <div id="tikuList" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h3>📊 趋势（近14天 · 各科）</h3>
+    <div class="mut" style="font-size:12px">近 14 天每日学习分钟</div>
+    <div id="trendDays" style="display:flex;align-items:flex-end;gap:3px;height:90px;margin:6px 0 14px"></div>
+    <div class="mut" style="font-size:12px">各科累计时长</div>
+    <div id="trendSubj" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <h3>✅ 待办 <span class="mut" style="font-weight:normal">（未完成自动顺延到第二天）</span></h3>
+    <div class="row"><input id="todoIn" placeholder="输入待办，回车添加" style="flex:1" onkeydown="if(event.key==='Enter')addTodo()"><button class="btn sm" onclick="addTodo()">添加</button></div>
+    <div id="todoList" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card" style="border-color:#3a5a7a">
+    <h3>🔁 每日复盘 <span class="mut" style="font-weight:normal" id="revDate"></span><span class="pill" id="revTotal" style="margin-left:auto;background:#12351f;color:#7ee2a8;border-color:#2f855a">累计复盘 0 时</span></h3>
+    <div class="row" style="margin-bottom:8px"><input id="revMin" type="number" min="0" value="0" style="width:90px"> 分钟 <button class="btn g sm" onclick="logReview()">记录复盘时长</button> <span class="mut">复盘比刷新题更重要</span></div>
+    <textarea id="review" placeholder="今天学了什么？哪里薄弱？明天怎么改进？" oninput="saveReview()"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn gray sm" onclick="toggleRevHist()">📜 历史复盘</button></div>
+    <div id="revHist" style="display:none;margin-top:8px"></div>
+  </div>
+
+  <div class="card"><h3>📒 备忘录</h3><textarea id="notes" placeholder="随手记点什么…" oninput="saveNotes()"></textarea></div>
+
+  <details class="data"><summary>💾 数据（导出 / 导入 / 自动同步状态）</summary>
+    <div class="card">
+      <div class="row"><button class="btn g sm" onclick="exportData()">⬇ 导出备份(JSON)</button><button class="btn sm" onclick="document.getElementById('impF').click()">⬆ 导入恢复</button><input type="file" id="impF" accept=".json" style="display:none" onchange="importData(this)"></div>
+      <div class="mut" id="syncStat" style="margin-top:8px"></div>
+    </div>
+  </details>
+
+  <details class="set"><summary>❓ 使用说明 / 帮助</summary>
+    <div class="card" style="font-size:13px;line-height:1.85">
+      <b>🧭 顶部</b>：点"目标"大字改院校、点校训那行改自勉语；倒计时到目标日；下面一行是<b>扣掉每天8小时睡眠后的清醒可用时长</b>。<br>
+      <b>📊 进度</b>：总进度＝起算日→目标日；下面各阶段条＝每段完成度（当前段高亮▶）。阶段名/日期在 ⚙️设置 里增删改。<br>
+      <b>🍅 番茄钟</b>：先选<b>科目</b>→开始；倒计时结束或点"结束/重置"会把这段<b>累计到该科目</b>；完成会<b>响一声+通知</b>（点 🔔 开启）。达成今日目标→整块变<b>绿</b>，否则<b>红</b>。<br>
+      <b>⏱ 投入</b>：累计 / 日均 / 有效天数（当天学满目标才计）/ 🔥连续打卡。<br>
+      <b>🗓 本周</b>：本周第几天、已/应投入、完成%、占总应学时长%。<br>
+      <b>🎯 科目表</b>：每科填 目标分/估分/目标学时/内容%，自动算<b>累计时长、时长%</b> 和顶部<b>预估分（目标/当前/还差）</b>。<br>
+      <b>📈 模考&真题</b>：记每次模考分数（看趋势、较上次±）；真题填 已完成/总量 自动算进度。<br>
+      <b>📊 趋势</b>：近14天每日学习分钟 + 各科累计占比。<br>
+      <b>🔁 复盘</b>：写当天复盘 + 记复盘分钟（复盘时长<b>计入学习时长</b>），右上看<b>累计复盘</b>。<br>
+      <b>✅ 待办</b>：没勾的自动留到第二天。<br>
+      <b>💬 每日一句</b>：默认李在明语录；点"🔄换一句/自定义"可加自己的。<br>
+      <b>📕🧠 联动</b>（仅本地版）：错题本未弄懂数、记忆计划负荷柱。<br>
+      <b>💾 数据</b>：导出/导入 JSON 备份；本地版自动同步到 <code>D:\学习备份\</code>。<br>
+      <b>📱 手机</b>：Chrome 打开→菜单"添加到主屏幕"，像 App 全屏用。<br>
+      <span class="mut">所有数据只存你自己浏览器，不上传；改网页没生效就 Ctrl+F5 或看标题版本号。</span>
+    </div>
+  </details>
+
+  <details class="set"><summary>⚙️ 设置（全部可改）</summary>
+    <div class="card">
+      <div class="setrow">倒计时标题 <input id="setLabel" style="flex:1"></div>
+      <div class="setrow">目标日 <input type="date" id="setExam"> 时间 <input type="time" id="setExamT"></div>
+      <div class="setrow">计划开始 <input type="date" id="setStart"></div>
+      <div class="setrow">今日目标 <input type="number" id="setGoal" min="1" style="width:80px"> 分 · 每周应投入 <input type="number" id="setWeek" min="1" style="width:80px"> 分</div>
+      <div class="setrow">目标院校 <input id="setSchool" style="flex:1" oninput="document.getElementById('schoolTxt').textContent=this.value.trim()||'未设置'"></div>
+      <div class="setrow">校训/自勉 <input id="setMotto" style="flex:1"></div>
+      <div class="setrow"><button class="btn g sm" onclick="saveSet()">保存设置</button></div>
+      <div style="margin-top:12px;color:#cfe0f0;font-size:13px">阶段（可增删改）</div>
+      <div id="phaseEdit"></div>
+      <div class="setrow"><input id="phName" placeholder="阶段名" style="width:100px"><input type="date" id="phStart"><input type="date" id="phEnd"><button class="btn sm" onclick="addPhase()">＋加阶段</button></div>
+    </div>
+  </details>
+</div>
+
+<script>
+var LS='liam_wb_v1';
+var DEF_QUOTES=[
+ {t:'如果我考不上，我的一辈子只会被困在底层苦难里无限循环——对我而言，读书是唯一的生路。',by:'李在明'},
+ {t:'我不是天生要强，我是天生不能输。',by:'李在明'},
+ {t:'你现在偷的懒，都会变成将来打脸的巴掌。',by:'李在明'},
+ {t:'熬过无人问津的日子，才配拥有诗和远方。',by:'李在明'},
+ {t:'你多学一样本事，就少说一句求人的话。',by:'李在明'},
+ {t:'不要假装努力，结果不会陪你演戏。',by:'李在明'},
+ {t:'将来的你，一定会感谢现在拼命的自己。',by:'李在明'}
+];
+function load(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}}
+function save(){localStorage.setItem(LS,JSON.stringify(S));queueSync()}
+var S=load();
+S.exam=S.exam||'2027-12-17';S.examT=S.examT||'08:30';S.start=S.start||'2026-12-25';
+S.goal=S.goal||480;S.weekGoal=S.weekGoal||3000;S.school=S.school||'';S.countLabel=S.countLabel||'距考研还剩';S.motto=S.motto||'';
+S.subjects=(S.subjects&&S.subjects.length)?S.subjects:['西综','英语','政治'];
+S.bySubject=S.bySubject||{};S.subjCfg=S.subjCfg||{};S.review=S.review||{};S.reviewMin=S.reviewMin||{};
+S.phases=S.phases||[{name:'基础期',start:'2026-12-25',end:'2027-02-28'},{name:'强化期',start:'2027-03-01',end:'2027-06-30'},{name:'二轮期',start:'2027-07-01',end:'2027-09-15'},{name:'模考期',start:'2027-09-16',end:'2027-11-05'},{name:'背诵期',start:'2027-11-06',end:'2027-12-17'}];
+S.sessions=S.sessions||{};S.todos=S.todos||[];S.notes=S.notes||'';
+if(!S.quotes||!S.quotes.length)S.quotes=DEF_QUOTES.slice();else S.quotes=S.quotes.map(q=>typeof q==='string'?{t:q,by:''}:q);
+S.qIdx=S.qIdx||0;S.mocks=S.mocks||[];S.tiku=S.tiku||[];
+function ensureCfg(){var d={'西综':{ts:300,th:600},'英语':{ts:70,th:200},'政治':{ts:70,th:150}};S.subjects.forEach(function(n){if(!S.subjCfg[n])S.subjCfg[n]={ts:(d[n]&&d[n].ts)||0,cs:0,th:(d[n]&&d[n].th)||0,cp:0}})}
+ensureCfg();
+
+function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){return dstr(new Date())}
+function P(s,t){return new Date(s+'T'+(t||'00:00:00'))}
+function fmtHMS(sec){sec=Math.max(0,Math.floor(sec));return String(Math.floor(sec/3600)).padStart(2,'0')+':'+String(Math.floor(sec%3600/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
+function fmtDur(sec){sec=Math.floor(sec);var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);if(h>=24)return Math.floor(h/24)+'天'+(h%24)+'时';return h+'时'+m+'分'}
+function esc(x){return (x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function greet(){var h=new Date().getHours();return (h<6?'凌晨好':h<11?'早上好':h<13?'中午好':h<18?'下午好':'晚上好')+'，今天学得怎么样？'}
+
+function tick(){
+  var now=new Date(),exam=P(S.exam,S.examT+':00'),diff=(exam-now)/1000;
+  document.getElementById('cdLabel').textContent=S.countLabel;
+  if(diff>0){var d=Math.floor(diff/86400),h=Math.floor(diff%86400/3600),m=Math.floor(diff%3600/60),s=Math.floor(diff%60);
+    document.getElementById('cdD').textContent=d;document.getElementById('cdHMS').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+    var awake=diff-Math.floor(diff/86400)*8*3600;document.getElementById('awake').textContent='扣除每天8小时睡眠后清醒可用 ≈ '+Math.floor(awake/3600).toLocaleString()+' 小时 '+Math.floor(awake%3600/60)+' 分 '+Math.floor(awake%60)+' 秒';
+  }else{document.getElementById('cdD').textContent='0';document.getElementById('cdHMS').textContent='已到';document.getElementById('awake').textContent='目标日已到'}
+  var st=P(S.start,'00:00:00'),en=P(S.exam,'00:00:00'),total=(en-st)/1000||1,passed=Math.max(0,Math.min(total,(now-st)/1000));
+  document.getElementById('passedDays').textContent=Math.floor(passed/86400);document.getElementById('passedPct').textContent=Math.round(passed/total*100)+'%';
+  var op=Math.round(passed/total*100);document.getElementById('overallBar').style.width=op+'%';document.getElementById('overallPct').textContent=op+'%';
+  document.getElementById('rangeTxt').textContent=S.start+' → '+S.exam+'（共 '+Math.round(total/86400)+' 天）';
+  document.getElementById('infoLine').textContent='考试日 '+S.exam+' · 起算 '+S.start+' · 科目：'+S.subjects.join(' / ');
+  renderPhases();tickPomo();
+}
+function renderPhases(){var now=new Date(),h='';S.phases.forEach(function(p){var a=P(p.start,'00:00:00'),b=P(p.end,'23:59:59'),pc=0,cur=(now>=a&&now<=b);if(now>=b)pc=100;else if(now>a)pc=Math.round((now-a)/(b-a)*100);h+='<div class="phase'+(cur?' cur':'')+'"><div class="lab"><span class="nm">'+(cur?'▶ ':'')+esc(p.name)+'</span><span class="pc">'+pc+'%</span></div><div class="bar"><i style="width:'+pc+'%"></i></div></div>'});document.getElementById('phases').innerHTML=h}
+
+var run=false,sessionSec=0,intv=null;
+function goalSec(){return (S.goal||480)*60}
+function todaySec(){return S.sessions[today()]||0}
+function renderSubjSel(){var el=document.getElementById('pomoSubj');var cur=el.value;el.innerHTML=S.subjects.map(s=>'<option>'+esc(s)+'</option>').join('');if(cur&&S.subjects.includes(cur))el.value=cur}
+function addSubject(){var v=prompt('新科目名：');if(v&&v.trim()&&!S.subjects.includes(v.trim())){S.subjects.push(v.trim());ensureCfg();save();renderSubjSel();renderSubjects();renderSubjTable()}}
+function addSubject2(){var v=document.getElementById('newSubj').value.trim();if(!v||S.subjects.includes(v))return;S.subjects.push(v);S.subjCfg[v]={ts:0,cs:0,th:0,cp:0};document.getElementById('newSubj').value='';save();renderSubjSel();renderSubjects();renderSubjTable()}
+function commitSubject(){var s=document.getElementById('pomoSubj').value;if(!s||sessionSec<=0)return;S.bySubject[s]=(S.bySubject[s]||0)+sessionSec;save()}
+function startP(){if(run)return;run=true;intv=setInterval(function(){sessionSec++;S.sessions[today()]=(S.sessions[today()]||0)+1;if(document.getElementById('pomoMode').value==='down'){var rem=(parseInt(document.getElementById('pomoMin').value)||25)*60-sessionSec;if(rem<=0){commitSubject();sessionSec=0;run=false;clearInterval(intv);notifyDone()}}renderToday()},1000);renderToday()}
+function pauseP(){run=false;if(intv)clearInterval(intv);intv=null;renderToday()}
+function resetP(){run=false;if(intv)clearInterval(intv);intv=null;commitSubject();sessionSec=0;renderToday()}
+function tickPomo(){var mode=document.getElementById('pomoMode').value;if(mode==='down'){var rem=Math.max(0,(parseInt(document.getElementById('pomoMin').value)||25)*60-sessionSec);document.getElementById('pomoDisp').textContent=String(Math.floor(rem/60)).padStart(2,'0')+':'+String(rem%60).padStart(2,'0')}else document.getElementById('pomoDisp').textContent=fmtHMS(sessionSec)}
+function renderSubjects(){var h='';S.subjects.forEach(function(s){var v=S.bySubject[s]||0;if(v>0)h+='<div><span>'+esc(s)+'</span><b>'+fmtDur(v)+'</b></div>'});document.getElementById('subjList').innerHTML=h||'<div class="mut">完成番茄后按科目累计</div>'}
+function renderToday(){var ts=todaySec(),g=goalSec(),done=ts>=g;document.getElementById('todaySec').textContent=Math.round(ts/60);document.getElementById('goalTxt').textContent=S.goal;tickPomo();var c=document.getElementById('pomoCard');c.classList.toggle('ok',done);c.classList.toggle('bad',!done);var st=document.getElementById('todayState');st.textContent=done?'✅ 今日目标已完成':'⛔ 未完成';st.style.color=done?'#7ee2a8':'#ff8a8a';renderSubjects();renderStats();renderSubjTable();renderTrend()}
+function renderStats(){var total=0,valid=0;Object.keys(S.sessions).forEach(function(k){var v=S.sessions[k];total+=v;if(v>=goalSec())valid++});
+  document.getElementById('totalTime').textContent=fmtDur(total);document.getElementById('avgTime').textContent=valid?fmtDur(total/valid):'0 时';document.getElementById('validDays').textContent=valid+' 天';
+  var n=0,dt=new Date();if(!(S.sessions[dstr(dt)]>0))dt.setDate(dt.getDate()-1);while(S.sessions[dstr(dt)]>0){n++;dt.setDate(dt.getDate()-1)}document.getElementById('streak').textContent=n+' 天';
+  var d=new Date(),day=(d.getDay()+6)%7,mon=new Date(d);mon.setDate(d.getDate()-day);document.getElementById('weekDay').textContent=(day+1);
+  var wk=0;for(var i=0;i<7;i++){var dd=new Date(mon);dd.setDate(mon.getDate()+i);wk+=(S.sessions[dstr(dd)]||0)}
+  var wg=(S.weekGoal||3000)*60,wp=Math.round(wk/wg*100);document.getElementById('weekDone').textContent=fmtDur(wk);document.getElementById('weekGoal').textContent=fmtDur(wg);document.getElementById('weekPct').textContent=wp+'%';document.getElementById('weekBar').style.width=Math.min(100,wp)+'%';
+  var st=P(S.start,'00:00:00'),en=P(S.exam,'00:00:00'),td=Math.max(1,Math.round((en-st)/86400000)),plan=goalSec()*td;document.getElementById('vsTotalPct').textContent=(plan?Math.round(total/plan*100):0)+'%';}
+function renderSubjTable(){var h='',ts=0,cs=0;S.subjects.forEach(function(s,i){var c=S.subjCfg[s]||{ts:0,cs:0,th:0,cp:0};ts+=(+c.ts||0);cs+=(+c.cs||0);var acc=S.bySubject[s]||0,tp=c.th>0?Math.min(100,Math.round(acc/3600/c.th*100)):0;
+  h+='<tr><td>'+esc(s)+'</td><td><input type="number" value="'+(c.ts||0)+'" onchange="S.subjCfg[\''+s+'\'].ts=+this.value;save();renderSubjTable()"></td><td><input type="number" value="'+(c.cs||0)+'" onchange="S.subjCfg[\''+s+'\'].cs=+this.value;save();renderSubjTable()"></td><td><input type="number" value="'+(c.th||0)+'" onchange="S.subjCfg[\''+s+'\'].th=+this.value;save();renderSubjTable()"></td><td><b>'+fmtDur(acc)+'</b></td><td>'+tp+'%</td><td><input type="number" value="'+(c.cp||0)+'" style="width:56px" onchange="S.subjCfg[\''+s+'\'].cp=+this.value;save()"></td><td><button class="btn r sm" onclick="delSubject(\''+s+'\')">删</button></td></tr>'});
+  document.getElementById('subjTable').innerHTML=h;document.getElementById('kTarget').textContent=ts;document.getElementById('kCur').textContent=cs;document.getElementById('kGap').textContent=Math.max(0,ts-cs)}
+function delSubject(s){if(!confirm('删除科目 '+s+'？'))return;S.subjects=S.subjects.filter(x=>x!==s);delete S.subjCfg[s];save();renderSubjSel();renderSubjects();renderSubjTable()}
+
+function renderTodos(){var open=S.todos.filter(t=>!t.done),done=S.todos.filter(t=>t.done),h='';open.forEach(function(t){h+='<div class="todo"><input type="checkbox" onclick="toggleTodo(\''+t.id+'\')"><span class="txt">'+esc(t.text)+'</span><span class="mut">'+(t.day||'')+'</span><button class="btn r sm" onclick="delTodo(\''+t.id+'\')">删</button></div>'});if(!open.length)h+='<div class="mut">暂无未完成待办</div>';if(done.length){h+='<div class="mut" style="margin-top:8px">已完成 '+done.length+' 项</div>';done.forEach(function(t){h+='<div class="todo done"><input type="checkbox" checked onclick="toggleTodo(\''+t.id+'\')"><span class="txt">'+esc(t.text)+'</span><button class="btn gray sm" onclick="delTodo(\''+t.id+'\')">删</button></div>'})}document.getElementById('todoList').innerHTML=h}
+function addTodo(){var v=document.getElementById('todoIn').value.trim();if(!v)return;S.todos.push({id:'t'+Date.now(),text:v,done:false,day:today()});document.getElementById('todoIn').value='';save();renderTodos()}
+function toggleTodo(id){var t=S.todos.find(x=>x.id===id);if(t){t.done=!t.done;save();renderTodos()}}
+function delTodo(id){S.todos=S.todos.filter(x=>x.id!==id);save();renderTodos()}
+
+function renderQuote(){var q=S.quotes[S.qIdx%S.quotes.length];document.getElementById('qText').textContent='“'+q.t+'”';document.getElementById('qBy').textContent=(q.by?('—— '+q.by):'')}
+function nextQuote(){S.qIdx=(S.qIdx+1)%S.quotes.length;save();renderQuote()}
+function addQuote(){var v=document.getElementById('qIn').value.trim();if(!v)return;S.quotes.push({t:v,by:''});document.getElementById('qIn').value='';S.qIdx=S.quotes.length-1;save();renderQuote()}
+
+function saveNotes(){S.notes=document.getElementById('notes').value;save()}
+function saveReview(){S.review[today()]=document.getElementById('review').value;save()}
+function logReview(){var m=parseInt(document.getElementById('revMin').value)||0;if(m<=0)return alert('填一下复盘分钟数');var sec=m*60;S.reviewMin[today()]=(S.reviewMin[today()]||0)+sec;S.sessions[today()]=(S.sessions[today()]||0)+sec;save();document.getElementById('revMin').value=0;renderReviewSummary();renderToday()}
+function renderReviewSummary(){var total=0,days=0;Object.keys(S.reviewMin).forEach(k=>{total+=S.reviewMin[k];if(S.reviewMin[k]>0)days++});Object.keys(S.review).forEach(k=>{if(S.review[k]&&S.review[k].trim()&&!(S.reviewMin[k]>0))days++});document.getElementById('revTotal').textContent='累计复盘 '+fmtDur(total)+(days?(' · '+days+' 天'):'')}
+function toggleRevHist(force){var el=document.getElementById('revHist');var ks=[...new Set([...Object.keys(S.review).filter(k=>S.review[k]&&S.review[k].trim()),...Object.keys(S.reviewMin).filter(k=>S.reviewMin[k]>0)])].sort().reverse();el.innerHTML=ks.map(function(k){var mm=Math.round((S.reviewMin[k]||0)/60);return '<div style="border-bottom:1px dashed var(--line);padding:6px 0"><span class="mut">'+k+(mm?(' · 复盘'+mm+'分'):'')+'</span><div>'+(esc(S.review[k])||'<span class="mut">（只记了时长）</span>')+'</div></div>'}).join('')||'<div class="mut">暂无历史复盘</div>';if(force)el.style.display='block';else el.style.display=el.style.display==='none'?'block':'none'}
+function editSchool(){var v=prompt('目标：',S.school);if(v!==null){S.school=v.trim();save();document.getElementById('schoolTxt').textContent=S.school||'未设置'}}
+function editMotto(){var v=prompt('校训/自勉语：',S.motto);if(v!==null){S.motto=v.trim();save();document.getElementById('mottoTxt').textContent=S.motto}}
+
+function renderCuo(){try{var ST=JSON.parse(localStorage.getItem('cuo_state_v1')||'{}');var ks=Object.keys(ST);var weak=0;ks.forEach(function(k){var s=ST[k];if(s&&!s.deleted&&!s.known&&s.status!==2)weak++});document.getElementById('cuoWeak').textContent=ks.length?weak:'-';document.getElementById('cuoTotal').textContent=ks.length||'-'}catch(e){document.getElementById('cuoWeak').textContent='-';document.getElementById('cuoTotal').textContent='-'}}
+
+function addDays(s,n){var d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return dstr(d)}
+function isRest(s,rest){if(!rest||!rest.length)return false;return rest.indexOf(new Date(s+'T00:00:00').getDay())>=0}
+function nextActive(s,rest){var g=0;while(isRest(s,rest)&&g<10){s=addDays(s,1);g++}return s}
+function schedSum(){var plans=[];try{plans=JSON.parse(localStorage.getItem('mp_plans')||'[]')}catch(e){}var by={};plans.forEach(function(p){var N=+p.N||0,k=+p.k||0,iv=(p.iv&&p.iv.length)?p.iv:[1,2,4,7,15,30,60],rest=p.rest||[],start=p.start;if(!N||!k||!start)return;var rem=N,cur=nextActive(start,rest),guard=0;while(rem>0&&cur&&guard<5000){var cnt=Math.min(k,rem);by[cur]=by[cur]||{n:0,r:0};by[cur].n+=cnt;rem-=cnt;guard++;iv.forEach(function(g){var rd=nextActive(addDays(cur,+g),rest);by[rd]=by[rd]||{n:0,r:0};by[rd].r+=cnt});cur=nextActive(addDays(cur,1),rest)}});return by}
+function renderPlan(){var by=schedSum(),t=today(),td=by[t]||{n:0,r:0};document.getElementById('planSummary').innerHTML='<span>今日计划：<b style="color:#5aa9ff">'+td.n+'</b> 新学 · <b style="color:#f6ad55">'+td.r+'</b> 复习</span>';var arr=[],base=new Date();for(var i=-2;i<12;i++){var d=new Date(base);d.setDate(base.getDate()+i);var ds=dstr(d);arr.push([ds,(by[ds]?by[ds].n+by[ds].r:0),i===0])}var mx=Math.max.apply(null,arr.map(a=>a[1]))||1;document.getElementById('loadBars').innerHTML=arr.map(a=>{var h=Math.round(a[1]/mx*78);return '<div style="flex:1;text-align:center"><div style="height:'+Math.max(3,h)+'px;background:'+(a[2]?'#5aa9ff':'#2f6fb0')+';border-radius:3px;margin:0 auto;min-width:8px" title="'+a[0]+'：'+a[1]+'"></div><div class="mut" style="font-size:9px;margin-top:2px">'+a[0].slice(5)+'</div></div>'}).join('');try{var ps=JSON.parse(localStorage.getItem('mp_plans')||'[]');document.getElementById('planInfo').textContent=ps.length?('已关联 '+ps.length+' 份计划：'+ps.map(x=>x.name).join('、')+'（负荷为估算）'):'（还没在记忆计划里保存计划）'}catch(e){}}
+
+function fillSet(){document.getElementById('setLabel').value=S.countLabel;document.getElementById('setExam').value=S.exam;document.getElementById('setExamT').value=S.examT;document.getElementById('setStart').value=S.start;document.getElementById('setGoal').value=S.goal;document.getElementById('setWeek').value=S.weekGoal;document.getElementById('setSchool').value=S.school;document.getElementById('setMotto').value=S.motto;renderPhaseEdit()}
+function saveSet(){S.countLabel=document.getElementById('setLabel').value.trim()||S.countLabel;S.exam=document.getElementById('setExam').value||S.exam;S.examT=document.getElementById('setExamT').value||'08:30';S.start=document.getElementById('setStart').value||S.start;S.goal=parseInt(document.getElementById('setGoal').value)||S.goal;S.weekGoal=parseInt(document.getElementById('setWeek').value)||S.weekGoal;S.school=document.getElementById('setSchool').value.trim();S.motto=document.getElementById('setMotto').value.trim();save();document.getElementById('schoolTxt').textContent=S.school||'未设置';document.getElementById('mottoTxt').textContent=S.motto;tick();renderToday();alert('已保存')}
+function renderPhaseEdit(){var h='';S.phases.forEach(function(p,i){h+='<div class="setrow"><input value="'+esc(p.name)+'" style="width:90px" onchange="S.phases['+i+'].name=this.value;save()"><input type="date" value="'+p.start+'" onchange="S.phases['+i+'].start=this.value;save();renderPhases()"><input type="date" value="'+p.end+'" onchange="S.phases['+i+'].end=this.value;save();renderPhases()"><button class="btn r sm" onclick="delPhase('+i+')">删</button></div>'});document.getElementById('phaseEdit').innerHTML=h}
+function addPhase(){var n=document.getElementById('phName').value.trim(),a=document.getElementById('phStart').value,b=document.getElementById('phEnd').value;if(!n||!a||!b)return alert('名字和起止日期都要填');S.phases.push({name:n,start:a,end:b});save();document.getElementById('phName').value='';renderPhaseEdit();renderPhases()}
+function delPhase(i){S.phases.splice(i,1);save();renderPhaseEdit();renderPhases()}
+
+// 数据 导出/导入
+function exportData(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='liam工作台备份_'+today()+'.json';a.click()}
+function importData(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||typeof o!=='object')throw 0;localStorage.setItem(LS,JSON.stringify(o));alert('已导入，刷新生效');location.reload()}catch(e){alert('文件无效')}};r.readAsText(f)}
+
+// 磁盘自动同步（走本地服务 /save /load）
+var SYNCOK=false;
+function queueSync(){if(location.protocol==='file:')return;var v=localStorage.getItem(LS);if(v==null)return;var pl=JSON.stringify({store:{'liam_wb_v1':v}});try{fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:pl}).then(function(){var el=document.getElementById('syncStat');if(el)el.textContent='✅ 已自动同步到磁盘 D:\\学习备份\\（'+new Date().toLocaleTimeString()+'）'}).catch(function(){var el=document.getElementById('syncStat');if(el)el.textContent='⚠️ 自动同步失败（可能没起本地服务/离线）——可用上面“导出备份”'})}catch(e){}}
+function pullSync(){if(location.protocol==='file:')return;fetch('/load').then(r=>r.json()).then(function(o){var s=(o&&o.store)||{};if(s[LS]&&!localStorage.getItem(LS)){localStorage.setItem(LS,s[LS]);location.reload()}}).catch(function(){})}
+
+// 模考
+function addMock(){var d=document.getElementById('mkDate').value||today();var sc=parseInt(document.getElementById('mkScore').value);var tt=parseInt(document.getElementById('mkTotal').value)||500;if(isNaN(sc))return alert('填得分');S.mocks.push({d:d,sc:sc,tt:tt,note:document.getElementById('mkNote').value.trim()});S.mocks.sort(function(a,b){return a.d<b.d?-1:1});save();document.getElementById('mkScore').value='';document.getElementById('mkNote').value='';renderMock()}
+function renderMock(){var el=document.getElementById('mockList');if(!el)return;if(!S.mocks.length){el.innerHTML='<span class="mut">还没记模考</span>';return}var last=S.mocks[S.mocks.length-1],prev=S.mocks[S.mocks.length-2];var pct=Math.round(last.sc/last.tt*100);var h='<div class="stat">最近：<b style="color:#5aa9ff">'+last.sc+'/'+last.tt+'（'+pct+'%）</b> '+esc(last.note||'')+'</div>';h+='<div style="display:flex;align-items:flex-end;gap:4px;height:64px;margin-top:6px">';S.mocks.slice(-12).forEach(function(m){var p=Math.round(m.sc/m.tt*100);h+='<div style="flex:1;text-align:center"><div style="height:'+Math.max(3,Math.round(p*0.6))+'px;background:#5aa9ff;border-radius:3px;margin:0 auto;min-width:6px" title="'+m.d+' '+m.sc+'/'+m.tt+'"></div><div class="mut" style="font-size:9px">'+m.d.slice(5)+'</div></div>'});h+='</div>';if(prev){var df=last.sc-prev.sc;h+='<div class="mut" style="margin-top:6px">共 '+S.mocks.length+' 次 · 较上次 '+(df>=0?'+':'')+df+' 分</div>'}else h+='<div class="mut" style="margin-top:6px">共 '+S.mocks.length+' 次</div>';el.innerHTML=h}
+function delMock(i){S.mocks.splice(i,1);save();renderMock()}
+// 真题
+function addTiku(){var n=document.getElementById('tkName').value.trim();var d=parseInt(document.getElementById('tkDone').value)||0;var t=parseInt(document.getElementById('tkTotal').value)||0;if(!n||!t)return alert('名字和总量要填');S.tiku.push({name:n,done:d,total:t});save();document.getElementById('tkName').value='';document.getElementById('tkDone').value='';document.getElementById('tkTotal').value='';renderTiku()}
+function renderTiku(){var el=document.getElementById('tikuList');if(!el)return;if(!S.tiku.length){el.innerHTML='<div class="mut">还没加真题</div>';return}el.innerHTML=S.tiku.map(function(x,i){var p=x.total?Math.min(100,Math.round(x.done/x.total*100)):0;return '<div style="margin:7px 0"><div class="stat"><span>'+esc(x.name)+' <span class="mut">'+x.done+'/'+x.total+'</span></span><b>'+p+'%</b></div><div class="bar" style="height:8px"><i style="width:'+p+'%"></i></div><div style="text-align:right;margin-top:2px"><button class="btn r sm" onclick="delTiku('+i+')">删</button></div></div>'}).join('')}
+function delTiku(i){S.tiku.splice(i,1);save();renderTiku()}
+// 趋势
+function renderTrend(){var el=document.getElementById('trendDays');if(!el)return;var arr=[],base=new Date();for(var i=13;i>=0;i--){var d=new Date(base);d.setDate(base.getDate()-i);arr.push([dstr(d),Math.round((S.sessions[dstr(d)]||0)/60)])}var mx=Math.max.apply(null,arr.map(function(a){return a[1]}))||1;el.innerHTML=arr.map(function(a){var h=Math.round(a[1]/mx*78);return '<div style="flex:1;text-align:center"><div style="height:'+Math.max(2,h)+'px;background:'+(a[1]?'#5aa9ff':'#24344a')+';border-radius:3px;margin:0 auto;min-width:6px" title="'+a[0]+'：'+a[1]+'分"></div><div class="mut" style="font-size:8px">'+a[0].slice(8)+'</div></div>'}).join('');
+  var sh='',st=0;S.subjects.forEach(function(s){st+=(S.bySubject[s]||0)});var tot=st||1;S.subjects.forEach(function(s){var v=S.bySubject[s]||0;if(v<=0)return;var w=Math.round(v/tot*100);sh+='<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="width:56px;font-size:13px">'+esc(s)+'</span><div style="flex:1;background:#0d1620;border-radius:6px;height:16px;overflow:hidden"><div style="width:'+w+'%;height:100%;background:#5aa9ff"></div></div><span class="mut" style="width:74px;text-align:right">'+fmtDur(v)+'</span></div>'});var se=document.getElementById('trendSubj');if(se)se.innerHTML=sh||'<div class="mut">完成番茄后这里显示各科时长占比</div>'}
+// 提醒
+function beep(){try{var C=window.AudioContext||window.webkitAudioContext;var ctx=new C();var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sine';g.gain.value=0.2;var t=ctx.currentTime;o.frequency.setValueAtTime(880,t);o.frequency.setValueAtTime(660,t+0.2);o.frequency.setValueAtTime(880,t+0.4);o.start(t);o.stop(t+0.8);setTimeout(function(){ctx.close()},1200)}catch(e){}}
+function notifyDone(){beep();try{if(window.Notification&&Notification.permission==='granted')new Notification('🍅 番茄完成',{body:'休息一下吧，或开始下一个'})}catch(e){}}
+function askNotif(){try{if(!window.Notification){alert('该浏览器不支持通知，仍会有声音提示');return}Notification.requestPermission().then(function(p){var b=document.getElementById('bellBtn');if(b)b.textContent=(p==='granted')?'🔔 已开':'🔕 提醒'})}catch(e){}}
+
+// 启动
+document.getElementById('greet').textContent=greet();
+document.getElementById('schoolTxt').textContent=S.school||'未设置';
+document.getElementById('mottoTxt').textContent=S.motto||'';
+document.getElementById('notes').value=S.notes;
+document.getElementById('review').value=S.review[today()]||'';
+document.getElementById('revDate').textContent='（'+today()+'）';
+pullSync();fillSet();renderSubjSel();renderTodos();renderQuote();renderReviewSummary();renderMock();renderTiku();renderToday();tick();setInterval(tick,1000);
+if(location.protocol!=='file:'){setInterval(queueSync,15000);window.addEventListener('beforeunload',function(){var v=localStorage.getItem(LS);if(!v)return;try{navigator.sendBeacon('/save',new Blob([JSON.stringify({store:{'liam_wb_v1':v}})],{type:'application/json'}))}catch(e){}})}
+</script>
+</body>
+</html>

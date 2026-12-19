@@ -1,0 +1,384 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的口诀·单词本</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#1f2937;--sub:#6b7280;--blue:#2563eb;--line:#e5e7eb;--green:#16a34a;--red:#dc2626;--amber:#d97706}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:10px 16px}
+.hwrap{max-width:980px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:18px}.hsub{font-size:12px;opacity:.85}
+.tabs{display:flex;gap:6px;margin-left:auto}
+.tab{padding:7px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:14px;cursor:pointer}
+.tab.on{background:#fff;color:var(--blue);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar input[type=search]{flex:1;min-width:130px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.bar select{padding:7px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
+.btn{padding:8px 14px;border:none;border-radius:10px;background:var(--blue);color:#fff;font-size:14px;cursor:pointer;font-weight:600}
+.btn.gray{background:#e5e7eb;color:#374151}.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.amber{background:var(--amber)}
+.btn.small{padding:4px 9px;font-size:12px;border-radius:8px}
+.chk{font-size:13px;display:flex;align-items:center;gap:3px;cursor:pointer}
+.stat{font-size:13px;color:var(--sub);margin-left:auto}
+.grp{font-size:14px;font-weight:bold;color:#334155;margin:14px 0 6px;border-left:4px solid var(--blue);padding-left:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin-bottom:7px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.item .top{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.no{font-size:11px;color:#94a3b8;min-width:40px}
+.w{font-size:18px;font-weight:700;color:var(--blue);cursor:pointer}
+.ph{font-size:13px;color:var(--sub)}
+.mean{margin-top:2px;font-size:14px}
+.kj-text{font-size:15px;color:var(--green);font-weight:600}
+.kj-tg{font-size:13px;color:var(--sub)}
+.kj-zsd{font-size:13px;margin-top:3px;color:#374151}
+.ops{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.tag{font-size:11px;background:#eef2ff;color:#4a5bd0;border-radius:8px;padding:1px 7px}
+.tag.new{background:#dcfce7;color:var(--green)}.tag.mod{background:#fef3c7;color:var(--amber)}.tag.src{background:#fce7f3;color:#be185d}
+.sbtn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:2px 6px;font-size:12px;cursor:pointer}
+.sbtn.on0{background:#fee2e2;border-color:#dc2626;color:#dc2626}
+.sbtn.on1{background:#fef3c7;border-color:#d97706;color:#d97706}
+.sbtn.on2{background:#dcfce7;border-color:#16a34a;color:#16a34a}
+.sbtn.onK{background:#e0e7ff;border-color:#4a5bd0;color:#4a5bd0}
+.due{font-size:11px;color:var(--sub)}
+.masked{color:transparent;background:#cbd5e1;border-radius:5px;cursor:pointer;user-select:none}
+.masked:hover{background:#e2e8f0}
+mark.hl{background:#ffe066;color:inherit;padding:0 1px;border-radius:2px}
+.kj-vis{color:#2b3a4a;font-size:14px;margin:4px 0;line-height:1.5}
+.cb-crumb{font-size:12px;color:#4a5bd0;margin:2px 0 4px;font-weight:bold}
+span.mk{background:#94a3b8;color:transparent;border-radius:3px;cursor:help;padding:0 1px}
+span.mk:hover{background:#e2e8f0;color:#1e293b}
+.mkrow{padding:8px 10px;border-bottom:1px solid #eee;cursor:pointer;border-radius:6px}
+.mkrow:hover{background:#f1f5f9}
+.kj-text{font-size:14px;line-height:1.5}
+.item .mean mark.hl,.item .kj-text mark.hl{background:#ffe066}
+#edit,#test,#recite{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:100}
+#editbox,#tbox,#rbox{background:#fff;border-radius:14px;padding:22px;width:560px;max-width:92vw;max-height:88vh;overflow:auto}
+#editbox h2,#tbox h2,#rbox h2{font-size:17px;margin-bottom:12px}
+.fld{margin-bottom:10px}.fld label{font-size:13px;color:var(--sub);display:block;margin-bottom:3px}
+.fld input,.fld textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit}
+.empty{text-align:center;color:var(--sub);padding:40px}
+.rcard{text-align:center;padding:16px}.rword{font-size:40px;font-weight:800;color:var(--blue)}.rans{font-size:18px;margin-top:16px;color:#334155;min-height:40px}
+@media print{header,.bar,.ops,#edit,#test,#recite{display:none!important}.item{break-inside:avoid;box-shadow:none}}
+@media(max-width:640px){body{font-size:14px}table{font-size:12px}th,td{padding:4px 5px}input,select{max-width:100%}h1{font-size:20px}.btn{padding:6px 9px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <div><h1>📖 我的口诀·单词本 <span id="ver" style="font-size:11px;opacity:.7"></span></h1><div class="hsub">口诀 · 单词(9544) · 熟词僻义 · 记忆曲线 · 发音</div></div>
+  <div class="tabs"><button class="tab on" data-t="kj">口诀</button><button class="tab" data-t="word">单词</button><button class="tab" data-t="shuci">熟词僻义</button></div>
+</div></header>
+<main>
+  <div class="bar">
+    <input type="search" id="q" placeholder="搜索…" oninput="shown=150;render()">
+    <select id="kjSubj" onchange="fillKjChap();shown=150;render()" style="display:none"></select>
+    <select id="kjChap" onchange="shown=150;render()" style="display:none"></select>
+    <select id="sortSel" onchange="render()"><option value="no">顺序</option><option value="freq">按词频</option><option value="kaopin">按考频(考过优先)</option><option value="due">按复习到期</option><option value="az">按首字母</option></select>
+    <select id="srcSel" onchange="shown=150;render()" style="display:none"><option value="">主词 6557</option><option value="补充">补充词 2483</option><option value="专有">专有词 400</option><option value="TIME1000">TIME1000·全部 1020</option><option value="TIME1000n">TIME1000·仅新增 382</option><option value="all">全部(不含TIME) 9440</option></select>
+    <label class="chk"><input type="checkbox" id="coverChk" onchange="render()"> 🙈遮盖释义</label>
+    <label class="chk"><input type="checkbox" id="hoverChk"> 🖱悬停显示</label><select id="hoverMode" title="鼠标移开后"><option value="盖回">移开盖回</option><option value="保持">移开保持</option></select>
+    <label class="chk"><input type="checkbox" id="hlChk" onchange="hlToggle()"> 🖍划重点</label>
+    <label class="chk"><input type="checkbox" id="mkChk"> 🙈标遮盖</label>
+    <button class="btn gray small" onclick="showMarks()">🔖 我的标注</button>
+    <label class="chk" title="背景色">🎨<input type="color" id="bgPick" style="width:26px;height:22px;border:none;vertical-align:middle;background:none" onchange="setBg(this.value)"></label>
+    <select id="bgPreset" onchange="setBg(this.value)" title="背景预设"><option value="">背景预设</option><option value="#f4f5f7">默认浅灰</option><option value="#e8f0e6">护眼绿</option><option value="#f6f1dc">米黄</option><option value="#eaf2fb">淡蓝</option><option value="#fff0f3">淡粉</option><option value="#1e2530">深色</option></select>
+    <select id="kjMask" onchange="render()" style="display:none" title="口诀页：遮盖哪些部分">
+      <option value="kj">露口诀·遮知识点+解析</option>
+      <option value="all">全遮(口诀+知识点+解析)</option>
+      <option value="jx">只遮解析</option>
+      <option value="none">全显示</option>
+    </select>
+    <select id="ordSel"><option value="rand">背诵/测试:随机</option><option value="seq">背诵/测试:顺序</option></select>
+    <button class="btn amber" onclick="startRecite()">📖 背诵</button>
+    <button class="btn" style="background:#7c3aed" onclick="openTest()">🎯 测试</button>
+    <select id="dirSel" title="默写方向"><option value="zh2en">中/释义→英</option><option value="en2zh">英→中(自测)</option><option value="listen">听音→英</option></select>
+    <button class="btn" style="background:#0b7285" onclick="startDictation()">✍️ 默写</button>
+    <button class="btn green" onclick="addItem()">➕ 新增</button>
+    <select id="accent"><option value="2">美音</option><option value="1">英音</option></select>
+    <label class="chk"><input type="checkbox" id="autoSp"> 自动发音</label>
+    <button class="btn gray small" onclick="exportData()">导出</button>
+    <button class="btn gray small" onclick="document.getElementById('imp').click()">导入</button>
+    <button class="btn gray small" onclick="toggleSelMode()">☑ 多选</button>
+    <button class="btn gray small" onclick="selAll()">全选当前</button>
+    <button class="btn small" style="background:#276749;color:#fff" onclick="exportToAnki()">📤 导出到Anki</button>
+    <button class="btn gray small" onclick="window.open('http://127.0.0.1:8778/hub.html')">🏠 学习中心</button>
+    <button class="btn gray small" onclick="resetAll()">恢复内置</button>
+    <button class="btn gray small" onclick="showHelp()">❓ 帮助</button>
+    <button class="btn gray small" onclick="window.open('使用说明.html')">📖 使用说明</button>
+            <button class="btn gray small" onclick="zoomBy(-0.1)" title="缩小字号">A-</button>
+    <button class="btn gray small" onclick="zoomBy(0.1)" title="放大字号">A+</button>
+    <select id="wlMode" title="词表打印模式"><option value="full">词表·带释义</option><option value="blank">词表·空释义自测</option></select>
+    <button class="btn gray small" onclick="printWordList()">🖨 词表</button>
+    <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)">
+    <span class="stat" id="stat"></span>
+  </div>
+  <div id="list"></div>
+</main>
+<div id="edit"><div id="editbox"></div></div>
+<div id="test"><div id="tbox"></div></div>
+<div id="recite"><div id="rbox"></div></div>
+<script src="data.js"></script>
+<script src="extra.js"></script>
+<script>
+const LS='vbook_state_v1',LLS='vbook_learn_v1';
+let S=JSON.parse(localStorage.getItem(LS)||'{"ov":{},"del":{},"added":[]}');if(!S.ov)S.ov={};if(!S.del)S.del={};if(!S.added)S.added=[];
+let LEARN=JSON.parse(localStorage.getItem(LLS)||'{}');
+let HL=JSON.parse(localStorage.getItem('vbook_hl')||'{}');
+function saveHL(){localStorage.setItem('vbook_hl',JSON.stringify(HL))}
+function hl(id,fallback){return (HL[id]!=null)?HL[id]:fallback}
+const DAYS=[1,2,4,7,15,30,60];
+let tab='kj',shown=150,_cache={},_arr=[];
+let selMode=false,SEL=new Set();
+function toggleSelMode(){selMode=!selMode;if(!selMode)SEL.clear();render()}
+function selAll(){selMode=true;_arr.forEach(it=>SEL.add(it.id));render()}
+function togSel(id){if(SEL.has(id))SEL.delete(id);else SEL.add(id);render()}
+function selBox(it){return selMode?`<input type="checkbox" ${SEL.has(it.id)?'checked':''} onclick="event.stopPropagation();togSel('${it.id}')" style="width:16px;height:16px;margin-right:5px;cursor:pointer;vertical-align:middle">`:''}
+function hintOf(it){let m=(it.mean||it.rare||'');const w=(it.w||'').trim();if(w){try{m=m.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'＿＿')}catch(e){}}return m}
+function save(){localStorage.setItem(LS,JSON.stringify(S))}
+function saveL(){localStorage.setItem(LLS,JSON.stringify(LEARN))}
+function L(id){if(!LEARN[id])LEARN[id]={status:0,step:0,due:'',known:false};return LEARN[id]}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){return ymd(new Date())}
+function auto(){return document.getElementById('autoSp').checked}
+function cover(){const c=document.getElementById('coverChk');return c&&c.checked}
+function reveal(el,w){el.classList.remove('masked');if(auto()&&w)say(w,true)}
+document.addEventListener('click',e=>{if(!cover())return;if(e.target.closest('.bar,#edit,#test,#recite'))return;const item=e.target.closest('.item');if(item){if(e.target.closest('button,select,input,.sbtn,.ops,.no,label'))return;const m=item.querySelector('.mean,.kj-text');if(m){m.classList.remove('masked');const w=m.dataset.w;if(auto()&&w)say(w,true)}}else{document.querySelectorAll('.item .mean,.item .kj-text').forEach(x=>x.classList.add('masked'))}});
+function hoverOn(){const c=document.getElementById('hoverChk');return c&&c.checked}
+function hoverKeep(){const s=document.getElementById('hoverMode');return s&&s.value==='保持'}
+function hlToggle(){const c=document.getElementById('hlChk');toast(c.checked?'划重点已开：选中释义里的文字即标黄(自动保存)':'划重点已关')}
+function setBg(color){if(!color){localStorage.removeItem('vbook_bg');document.body.style.background='';const p=document.getElementById('bgPick');if(p)p.value='#f4f5f7';return}document.body.style.background=color;localStorage.setItem('vbook_bg',color);const p=document.getElementById('bgPick');if(p)p.value=color}
+(function(){const b=localStorage.getItem('vbook_bg');if(b){document.body.style.background=b;const p=document.getElementById('bgPick');if(p)p.value=b}})();
+function zoomBy(d){let z=parseFloat(localStorage.getItem('vbook_zoom')||'1');z=Math.min(1.8,Math.max(0.7,Math.round((z+d)*10)/10));document.body.style.zoom=z;localStorage.setItem('vbook_zoom',z);}
+(function(){const z=localStorage.getItem('vbook_zoom');if(z)document.body.style.zoom=z;})();
+(function(){const lst=document.getElementById('list');
+ lst.addEventListener('mouseover',e=>{if(!cover()||!hoverOn())return;const m=e.target.closest('.mean,.kj-text');if(m&&m.classList.contains('masked')){m.classList.remove('masked');m.dataset.hr=1;const w=m.dataset.w;if(auto()&&w)say(w,true)}});
+ lst.addEventListener('mouseout',e=>{if(!cover()||!hoverOn())return;const m=e.target.closest('.mean,.kj-text');if(m&&m.dataset.hr){if(!hoverKeep())m.classList.add('masked');delete m.dataset.hr}});
+ lst.addEventListener('mouseup',e=>{const hlOn=document.getElementById('hlChk').checked,mkOn=document.getElementById('mkChk').checked;const sel=window.getSelection();
+  if((hlOn||mkOn)&&(!sel||sel.isCollapsed)){const t=e.target.closest('mark.hl,span.mk');if(t){const host=t.closest('.mean,.kj-text');const item=host&&host.closest('.item');while(t.firstChild)t.parentNode.insertBefore(t.firstChild,t);t.remove();if(item&&item.dataset.id&&host){HL[item.dataset.id]=host.innerHTML;saveHL();toast('已删除该标记')}return}}
+  if(!hlOn&&!mkOn)return;if(!sel||sel.isCollapsed||!sel.rangeCount)return;const range=sel.getRangeAt(0);let node=range.commonAncestorContainer;node=node.nodeType===1?node:node.parentElement;const host=node&&node.closest?node.closest('.mean,.kj-text'):null;if(!host)return;const item=host.closest('.item');if(!item||!item.dataset.id)return;const el=document.createElement(hlOn?'mark':'span');el.className=hlOn?'hl':'mk';try{range.surroundContents(el)}catch(err){toast('请在同一句里选择再松手');return}HL[item.dataset.id]=host.innerHTML;saveHL();toast(hlOn?'已高亮(自动保存)':'已遮盖(鼠标移过可见)')});
+})();
+function isFav(id){return S.added.some(a=>a.id==='fav_'+id&&!S.del[a.id]);}
+function favBtn(it){if(it.src==='默写重点'||it._type==='kj'||it._type==='cb')return '';const f=isFav(it.id);return '<button class="btn small" title="'+(f?'从默写重点移除':'加入默写重点')+'" onclick="favThis(\''+it.id+'\')">'+(f?'★':'☆')+'</button>';}
+function favThis(id){const favId='fav_'+id;if(S.del[favId]){delete S.del[favId];save();render();toast('已移回「默写重点」(可独立复习)');return;}const ex=S.added.find(a=>a.id===favId);if(ex){S.del[favId]=true;save();render();toast('已从「默写重点」移除');return;}const src=list('word').concat(list('shuci')).find(x=>x.id===id);if(!src){toast('找不到该条目');return;}S.added.push({id:favId,_type:'word',w:src.w,uk:src.uk||'',us:src.us||'',mean:src.mean||(('僻义：'+(src.rare||'')+(src.demo?('  |  '+src.demo):''))),f:src.f||0,tested:!!src.tested,src:'默写重点',freq:src.freq||0});save();render();toast('已加入「默写重点」· 与原条目各自独立复习(两遍)');}
+function seedFav(){var seeded=[];try{seeded=JSON.parse(localStorage.getItem('vbook_fav_seeded')||'[]')}catch(e){}var set={};seeded.forEach(function(i){set[i]=1});var have={};S.added.forEach(function(a){have[a.id]=1});var n=0;list('word').filter(function(x){return x.src==='写作高频'||x.src==='同义替换'}).forEach(function(x){var fid='fav_'+x.id;if(set[x.id])return;if(have[fid]||S.del[fid]){set[x.id]=1;return;}S.added.push({id:fid,_type:'word',w:x.w,uk:x.uk||'',us:x.us||'',mean:x.mean,f:0,tested:false,src:'默写重点',freq:0});have[fid]=1;set[x.id]=1;n++;});if(n)save();localStorage.setItem('vbook_fav_seeded',JSON.stringify(Object.keys(set)));}
+function base(type){if(_cache[type])return _cache[type];let b=[];
+  if(type==='kj')b=(window.KJDATA||[]).concat(window.EXTRA_KJ||[]).map((x,i)=>({...x,_type:'kj',_no:i+1}));
+  else if(type==='cb')b=(window.CHOUBI||[]).map((x,i)=>({...x,tg:x.q,kj:x.a,chap:'',_type:'cb',_no:i+1}));
+  else if(type==='word')b=(window.WORDS||[]).concat(window.EXTRA_WORDS||[]).map((x,i)=>({...x,_type:'word',_no:i+1}));
+  else b=(window.SHUCI||[]).map((x,i)=>({...x,_type:'shuci',_no:i+1}));
+  _cache[type]=b;return b}
+function list(type){let b=base(type).filter(x=>!S.del[x.id]).map(x=>{const o=S.ov[x.id];return o?{...x,...o,_mod:true}:x});
+  const adds=S.added.filter(a=>a._type===type&&!S.del[a.id]).map((a,i)=>({...a,_no:base(type).length+i+1}));return b.concat(adds)}
+function tts(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.9;speechSynthesis.speak(u)}catch(e){}}
+function printWordList(){
+  const mode=(document.getElementById('wlMode')||{}).value||'full';
+  const arr=_arr.slice();if(!arr.length)return alert('当前没有内容');
+  const rows=arr.map((it,i)=>{let w,ph,mean;
+    if(it._type==='word'){w=it.w;ph=(it.uk||'')+' '+(it.us||'');mean=it.mean||'';}
+    else if(it._type==='shuci'){w=it.w;ph='';mean=it.rare||'';}
+    else{w=it.tg||'';ph='';mean=it.kj||'';}
+    return '<tr><td>'+(i+1)+'</td><td class="w">'+esc(w)+'</td><td class="ph">'+esc(ph)+'</td><td>'+(mode==='blank'?'':esc(mean))+'</td></tr>';}).join('');
+  const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>词表</title><style>body{font-family:"Microsoft YaHei";margin:24px}h1{font-size:18px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px 8px;font-size:13px;vertical-align:top}th{background:#eee}.w{font-weight:bold}.ph{color:#555;font-size:12px}@media print{body{margin:10mm}}</style></head><body><h1>词表（'+(mode==='blank'?'自测·空释义':'带释义')+'） 共 '+arr.length+' 条</h1><table><tr><th>#</th><th>单词/题干</th><th>音标</th><th>释义'+(mode==='blank'?'（自填）':'')+'</th></tr>'+rows+'</table><script>window.onload=function(){window.print()}<\/script></body></html>';
+  const w=window.open('','_blank');if(!w)return alert('弹窗被拦截，请允许弹窗');w.document.write(html);w.document.close();
+}
+function say(text,en){if(!text)return;if(location.protocol==='file:'){return}
+  if(en){if(navigator.onLine===false){tts(text);return}const a=new Audio('https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type='+document.getElementById('accent').value);a.onerror=()=>tts(text);a.play().catch(()=>tts(text))}
+  else{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';speechSynthesis.speak(u)}catch(e){}}}
+function esc(x){return (x==null?'':String(x)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function subjRank(s){s=s||'';const m=[['生理',0],['病理',1],['内科',2],['外科',3],['生物化学',4],['生化',4],['诊断',5]];for(const x of m){if(s.includes(x[0]))return x[1]}return 9}
+function fillKjSubj(){const ss=document.getElementById('kjSubj');const subs=[...new Set(base(tab).map(it=>it.subj||'未分类'))].sort((a,b)=>subjRank(a)-subjRank(b)||a.localeCompare(b,'zh'));ss.innerHTML='<option value="">全部科目</option>'+subs.map(s=>'<option>'+esc(s)+'</option>').join('');ss.dataset.ready=1;fillKjChap()}
+function fillKjChap(){const ss=document.getElementById('kjSubj'),cs=document.getElementById('kjChap');const sub=ss.value;const chaps=[...new Set(base(tab).filter(it=>!sub||(it.subj||'未分类')===sub).map(it=>it.chap||'').filter(Boolean))].sort();cs.innerHTML='<option value="">全部章节</option>'+chaps.map(c=>'<option>'+esc(c)+'</option>').join('')}
+function match(it,q){return ((it.w||'')+' '+(it.mean||'')+' '+(it.kj||'')+' '+(it.tg||'')+' '+(it.rare||'')+' '+(it.demo||'')+' '+(it.subj||'')+' '+(it.chap||'')).toLowerCase().includes(q)}
+function render(){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===tab));
+  const q=(document.getElementById('q').value||'').trim().toLowerCase();
+  let arr=list(tab);
+  const ss=document.getElementById('kjSubj'),cs=document.getElementById('kjChap');
+  if(tab==='kj'||tab==='cb'){ss.style.display='';cs.style.display='';if(!ss.dataset.ready)fillKjSubj();if(ss.value)arr=arr.filter(it=>(it.subj||'未分类')===ss.value);if(cs.value)arr=arr.filter(it=>(it.chap||'')===cs.value)}
+  else{ss.style.display='none';cs.style.display='none'}
+  const srcSel=document.getElementById('srcSel');
+  if(tab==='word'){srcSel.style.display='';const sv=srcSel.value;if(sv==='')arr=arr.filter(it=>!it.src);else if(sv==='all')arr=arr.filter(it=>!it.src||it.src==='补充'||it.src==='专有');else if(sv==='TIME1000')arr=arr.filter(it=>it.src==='TIME1000');else if(sv==='TIME1000n')arr=arr.filter(it=>it.src==='TIME1000'&&it._new);else arr=arr.filter(it=>it.src===sv);const cs=document.getElementById('catSel');if(cs){if(sv==='作文句型'){cs.style.display='';const cv=cs.value||'';if(cv)arr=arr.filter(it=>it.cat===cv)}else{cs.style.display='none';cs.value=''}}}
+  else srcSel.style.display='none'
+  const km=document.getElementById('kjMask');if(km)km.style.display=(tab==='kj')?'':'none'
+  if(q)arr=arr.filter(it=>match(it,q));
+  const sm=document.getElementById('sortSel').value;
+  if(sm==='freq')arr=arr.slice().sort((a,b)=>(b.f||0)-(a.f||0));
+  else if(sm==='kaopin'){if(tab==='shuci'){const fq=x=>x.freq||(window.SHUCI_FREQ&&window.SHUCI_FREQ[x.w])||0;arr=arr.slice().sort((a,b)=>fq(b)-fq(a));}else arr=arr.slice().sort((a,b)=>((b.tested?1:0)-(a.tested?1:0))||((b.f||0)-(a.f||0))||((a.w||a.tg||'')+'').localeCompare((b.w||b.tg||'')+''));}
+  else if(sm==='due'){const d=x=>{const l=LEARN[x.id];return(l&&l.known)?'9999-12-31':((l&&l.due)||'9999-12-30')};arr=arr.slice().sort((a,b)=>d(a).localeCompare(d(b)));}
+  else if(sm==='az')arr=arr.slice().sort((a,b)=>((a.w||a.tg||'')+'').localeCompare((b.w||b.tg||'')+''));
+  _arr=arr;
+  const el=document.getElementById('list');el.innerHTML='';
+  const dueN=arr.filter(it=>{const l=LEARN[it.id];return l&&l.due&&l.due<=today()&&l.status!==2&&!l.known}).length;
+  document.getElementById('stat').textContent='共 '+arr.length+' · 显示 '+Math.min(shown,arr.length)+(dueN?(' · 🔔今日待背 '+dueN):'');
+  if(!arr.length){el.innerHTML='<div class="empty">没有内容</div>';return}
+  const part=arr.slice(0,shown);
+  if(tab==='kj'||tab==='cb'){const g={};part.forEach((it,i)=>{it._seq=i;const k=(it.subj||'未分类')+' · '+(it.chap||'');(g[k]=g[k]||[]).push(it)});const _rk=k=>{const s=k.split(' · ')[0];return subjRank(s)*10+(s.startsWith('小亮')?1:0)};Object.keys(g).sort((a,b)=>_rk(a)-_rk(b)).forEach(k=>{const h=document.createElement('div');h.className='grp';h.textContent=k;el.appendChild(h);g[k].sort((a,b)=>(a._seq||0)-(b._seq||0)).forEach(it=>el.appendChild(kjCard(it)))})}
+  else if(tab==='word'){for(let i=0;i<part.length;i+=50){const gh=document.createElement('div');gh.className='grp';gh.textContent='📄 第 '+(Math.floor(i/50)+1)+' 组（'+(i+1)+'–'+Math.min(i+50,part.length)+'）';el.appendChild(gh);for(let j=i;j<Math.min(i+50,part.length);j++)el.appendChild(wordCard(part[j]))}}
+  else part.forEach(it=>el.appendChild(shuciCard(it)));
+  if(shown<arr.length){const b=document.createElement('button');b.className='btn gray';b.style.cssText='margin:10px auto;display:block';b.textContent='⬇ 加载更多（还有 '+(arr.length-shown)+' 条）';b.onclick=()=>{shown+=150;render()};el.appendChild(b)}
+}
+function statusBtns(it){const l=L(it.id);return `<span class="sbtn ${l.status==0&&!l.known?'on0':''}" onclick="setSt('${it.id}',0)">没</span><span class="sbtn ${l.status==1&&!l.known?'on1':''}" onclick="setSt('${it.id}',1)">学</span><span class="sbtn ${l.status==2&&!l.known?'on2':''}" onclick="setSt('${it.id}',2)">会</span><span class="sbtn ${l.known?'onK':''}" onclick="setKnown('${it.id}')">熟</span>`}
+function setSt(id,n){const l=L(id);l.known=false;l.status=n;if(n==2){l.due=''}else if(n==0){l.step=0;l.due=today()}else{l.step=Math.min(l.step+1,DAYS.length-1);l.due=plus(today(),DAYS[l.step])}saveL();render()}
+function setKnown(id){const l=L(id);l.known=!l.known;if(l.known)l.due='';saveL();render()}
+function plus(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)}
+function dueTag(id){const l=LEARN[id];if(!l)return '';if(l.known)return '<span class="due">⚪熟识</span>';if(l.due)return '<span class="due">下次 '+l.due+(l.due<=today()&&l.status!==2?' ⏰':'')+'</span>';return ''}
+function opsBtns(it){return `<button class="btn small gray" onclick="editItem('${it.id}')">✏️</button><button class="btn small red" onclick="delItem('${it.id}')">🗑</button>`}
+function kjCard(it){const d=document.createElement('div');d.className='item';d.dataset.id=it.id;
+ const isCb=it._type==='cb';
+ const mode=isCb?'all':((document.getElementById('kjMask')||{}).value||'kj');
+ const P={kj:(isCb?'✅ 答案：':'🔑 口诀：')+esc(it.kj||''),zsd:it.zsd?('💡 知识点：'+esc(it.zsd)):'',jx:it.jx?('📖 解析：'+esc(it.jx)):''};
+ const hide=mode==='all'?['kj','zsd','jx']:mode==='kj'?['zsd','jx']:mode==='jx'?['jx']:[];
+ const vis=['kj','zsd','jx'].filter(k=>!hide.includes(k)&&P[k]).map(k=>P[k]).join('<br>');
+ const hid=['kj','zsd','jx'].filter(k=>hide.includes(k)&&P[k]).map(k=>P[k]).join('<br>');
+ const inner=(vis?`<div class="kj-vis">${vis}</div>`:'')+(hid?`<div class="kj-text${cover()?' masked':''}" data-w="" data-cb="${isCb?1:''}" title="点击/悬停显示">${hid}</div>`:'');
+ d.innerHTML=`<div class="top">${selBox(it)}<span class="no">#${it._no}</span><div style="flex:1"><div class="kj-tg">${isCb?'❓ 问题：':'📌 提纲：'}${isCb&&it.mcq?'<span class="tag" style="background:#eef2ff;color:#4a5bd0">选择题</span> ':''}${esc(it.tg||'')} ${it._mod?'<span class="tag mod">改</span>':''}${it.id[0]==='u'?'<span class="tag new">自定义</span>':''}</div>${inner}${dueTag(it.id)}</div><div class="ops"><button class="btn small" onclick="say(${JSON.stringify(it.kj||it.tg)},false)">🔊</button>${favBtn(it)}${statusBtns(it)}${opsBtns(it)}</div></div>`;return d}
+function wordCard(it){const d=document.createElement('div');d.className='item';d.dataset.id=it.id;d.innerHTML=`<div class="top">${selBox(it)}<span class="no">#${it._no}</span><div style="flex:1"><div class="w" onclick="say('${esc(it.w)}',true);event.stopPropagation()">${esc(it.w)} ${it.f?`<span class="tag">频${it.f}</span>`:''}${it.tested?'<span class="tag">考过</span>':''}${it.src?`<span class="tag src">${esc(it.src)}</span>`:''}${it.cat?`<span class="tag mod">${esc(it.cat)}</span>`:''}${it._mod?'<span class="tag mod">改</span>':''}${it.id[0]==='u'?'<span class="tag new">自定义</span>':''}</div><div class="ph">${esc(it.uk||'')} ${esc(it.us||'')}</div><div class="mean${cover()?' masked':''}" data-w="${esc(it.w)}" title="点击显示释义">${hl(it.id, it.noMean?'<span style="color:#dc2626;font-weight:bold">（查无释义）</span>':esc(it.mean||''))}</div>${dueTag(it.id)}</div><div class="ops"><button class="btn small" onclick="say('${esc(it.w)}',true)">🔊</button>${favBtn(it)}${statusBtns(it)}${opsBtns(it)}</div></div>`;return d}
+function shuciCard(it){const d=document.createElement('div');d.className='item';d.dataset.id=it.id;d.innerHTML=`<div class="top">${selBox(it)}<span class="no">#${it._no}</span><div style="flex:1"><div class="w" onclick="say('${esc(it.w)}',true)">${esc(it.w)} <span class="tag">熟词僻义</span>${(function(){var fq=it.freq||(window.SHUCI_FREQ&&window.SHUCI_FREQ[it.w])||3;return '<span class="tag" style="background:'+(fq>=5?'#fee2e2;color:#dc2626':fq>=4?'#ffedd5;color:#ea580c':'#e0f2fe;color:#0369a1')+'">🔥考频'+fq+'</span>'})()}${it._mod?'<span class="tag mod">改</span>':''}</div><div class="mean">僻义：${esc(it.rare||'')}</div>${it.demo?`<div class="mean" style="color:var(--amber)">📌 ${esc(it.demo)}</div>`:''}${it.ex?`<div class="ph" style="margin-top:3px">${esc(it.ex)}</div>`:''}${dueTag(it.id)}</div><div class="ops"><button class="btn small" onclick="say('${esc(it.w)}',true)">🔊</button>${favBtn(it)}${statusBtns(it)}${opsBtns(it)}</div></div>`;return d}
+function findItem(id){return list(tab).find(x=>x.id===id)}
+function fields(){if(tab==='kj')return[['subj','科目'],['chap','章节'],['tg','知识点'],['kj','口诀'],['zsd','解释'],['jx','逐字记忆']];if(tab==='cb')return[['subj','科目'],['chap','章节'],['tg','问题'],['kj','答案']];if(tab==='word')return[['w','单词'],['uk','英式音标'],['us','美式音标'],['mean','释义'],['f','频率']];return[['w','单词'],['rare','僻义'],['demo','搭配'],['ex','例句']]}
+function editItem(id){const it=findItem(id);if(!it)return;let h='<h2>✏️ 编辑</h2>';fields().forEach(([k,l])=>h+=`<div class="fld"><label>${l}</label><input id="ef_${k}" value="${esc(it[k])}"></div>`);h+=`<div style="margin-top:12px"><button class="btn green" onclick="saveEdit('${id}')">保存</button> <button class="btn gray" onclick="closeEdit()">取消</button></div>`;document.getElementById('editbox').innerHTML=h;document.getElementById('edit').style.display='flex'}
+function saveEdit(id){const o={};fields().forEach(([k])=>o[k]=document.getElementById('ef_'+k).value);if(id[0]==='u'){const a=S.added.find(x=>x.id===id);if(a)Object.assign(a,o)}else S.ov[id]=Object.assign({},S.ov[id],o);save();closeEdit();render()}
+function addItem(){let h='<h2>➕ 新增'+({kj:'口诀',word:'单词',shuci:'熟词僻义'}[tab])+'</h2>';fields().forEach(([k,l])=>h+=`<div class="fld"><label>${l}</label><input id="nf_${k}"></div>`);h+=`<div style="margin-top:12px"><button class="btn green" onclick="doAdd()">添加</button> <button class="btn gray" onclick="closeEdit()">取消</button></div>`;document.getElementById('editbox').innerHTML=h;document.getElementById('edit').style.display='flex'}
+function doAdd(){const o={id:'u'+Date.now(),_type:tab};fields().forEach(([k])=>o[k]=document.getElementById('nf_'+k).value);S.added.push(o);save();closeEdit();render()}
+function delItem(id){if(!confirm('删除这条?'))return;if(id[0]==='u')S.added=S.added.filter(x=>x.id!==id);else S.del[id]=true;save();render()}
+function closeEdit(){document.getElementById('edit').style.display='none'}
+function showHelp(){
+ document.getElementById('editbox').innerHTML=`<h2>📖 使用指南</h2>
+ <div class="fld"><b>这是什么</b><br>纯本地网页，背口诀 / 单词 / 熟词僻义，带记忆曲线、发音、遮盖自测。不依赖AI、不联网也能用（只有发音要联网）。</div>
+ <div class="fld"><b>🔌 换AI怎么操作</b><br>网站就是 <code>D:\\vocab</code> 里的网页文件。任何<b>能读写你电脑文件的AI</b>都能继续帮你改它（告诉它“网页在 D:\\vocab”）；纯聊天、不能碰文件的AI改不了代码，但<b>不影响你正常打开使用</b>。</div>
+ <div class="fld"><b>📱 手机怎么用</b><br>① 把 <code>D:\\vocab</code> 拷到手机，用 Chrome 打开 index.html（离线，但 file:// 发音受限）<br>② 电脑开着服务时，手机连<b>同一WiFi</b>访问 <code>http://电脑IP:8778/vocab/index.html</code>（能发音）<br>③ 部署到 GitHub Pages，手机随时访问（需联网部署）<br>· 手机与电脑数据各自独立，用「导出/导入」同步</div>
+  <div class="fld"><b>💾 备份 / 同步 / 换电脑</b><br>你的掌握度/编辑/背诵记录都在<b>浏览器本地</b>。现在<b>改动会自动同步到本地服务并存一份到磁盘</b> <code>D:\学习备份\</code>（sync.json + 每30分钟历史快照），不用你记着导出。① 手动备份：点「导出」存 JSON；② 换电脑/换浏览器：带 <code>D:\学习备份\sync.json</code> 或导出的 JSON，用「导入」恢复。前提：本地服务在跑（双击桌面图标会自动起）。</div>
+  <div class="fld"><b>🖱 悬停显示 / 🖍 划重点</b><br>· 勾选「🙈遮盖释义」后，再勾「🖱悬停显示」→ 鼠标滑过被遮的释义自动显形；右侧下拉选「移开盖回」或「移开保持」。<br>· 原来的<b>点击显示</b>仍然有效。<br>· 勾「🖍划重点」→ 用鼠标选中释义里的文字，自动<b>标黄并保存</b>（下次打开还在）。导出备份会带上高亮。</div>
+  <div class="fld"><b>✍️ 默写模式</b><br>点「✍️ 默写」→ 看中文释义，<b>手敲英文单词</b>回车判定，对/错自动计入记忆曲线。提示里若原本夹带该单词会<b>自动遮成＿＿</b>，不泄露答案。卡住时点「💡提示」逐级给：<b>首字母→音标→部分拼写→答案</b>。仅「单词/熟词僻义」标签可用。</div>
+  <div class="fld"><b>🏠 学习中心</b><br>点工具栏「🏠 学习中心」打开集中入口页(错题/单词/雅思/作文模板·句库/Anki/夸克英语笔记等一键跳转 + 今日计划 + 磁盘备份状态)。</div>
+  <div class="fld"><b>📝 作文模板 / 📚 作文句库</b><br>工具栏「📝 作文模板」= 你的定制作文库（大作文四题型：图画/图表/图画+图表组合/材料，小作文全类型，含词块·范文·评分自检）；「📚 作文句库」= 娜拉/Fiona/Zachary/Loru 全部句子（约287个分块）按来源＋句位/标题<b>折叠分节、左侧目录可一键跳转</b>、顶部<b>关键词全库搜索</b>。两页可打印成PDF。<b>「单词」页顶部「来源」还内置了几个组</b>：✍️作文句型 75、🔤不规则动词 183、🔤实用口语 1564、🔤实用句型 10——选对应来源即可用<b>背诵/默写/遮盖/记忆曲线/导出Anki/标注</b>，与医学词库互不干扰（数据在 zuoju.js、ncego.js，删对应 script 引用即回退）。想再加句发我即可。</div>
+  <div class="fld"><b>🔀 排序选项</b><br>顶部「顺序」下拉共 5 档：<b>顺序</b>(原始顺序，熟词僻义=原130在前、新增在后) · <b>按词频</b>(按真题出现频次 f) · <b>按考频</b>(单词页=考过优先再按频次；熟词僻义页=按🔥考频1–5档) · <b>按复习到期</b>(最近要复习的排最前) · <b>按首字母</b>。各标签页通用。</div>
+  <div class="fld"><b>⭐ 默写重点（复习两遍）</b><br>每张词卡右侧 <b>☆</b> → 点一下变 <b>★</b>，把该词<b>克隆一份独立条目</b>到「来源=默写重点」组；<b>原词仍在原组</b>，两边各有记忆曲线=可复习两遍。再点 ★ 移出。<br>已预置：<b>写作高频 63 + 同义替换 63</b> 自动进默写重点；你也可在「单词/熟词僻义」任意卡点 ☆ 加自己的重点。切到「来源=默写重点」即可只默这一组。</div>
+  <div class="fld"><b>📚 词库来源</b><br>主词6557 / 补充2483 / 专有400 / TIME1000(全部1020，其中你库里没有的382)。顶部「来源」下拉可选 <b>TIME1000·全部</b> 或 <b>TIME1000·仅新增</b>；「全部(不含TIME)」=你原来的9440。<br>🆕「来源」写作组（按考研/雅思题型）：<b>📝写作高频</b>63 通用书面词 / <b>🔄同义替换</b>63 / <b>📈图表趋势</b>44(英二图表·雅思小作文) / <b>🧩话题表达</b>69(道德/健康/经济/评价) / <b>📬书信应用</b>29(小作文·G类书信通知) / <b>🗣论证句式</b>29(观点/让步/反驳/结论) / <b>🌱环境能源</b>22 / <b>💻科技媒体</b>23 / <b>🏛社会文化</b>26(含法律·教育)。选对应来源即可单独背/默写/导出。<br>🆕「熟词僻义」标签页：默认<b>按原顺序</b>(你原来的130条在前、我补充的新词在后，已校对词义)；顶部排序下拉可切「按考频1–5 / 按复习到期 / 按首字母」。考频依据考研/四六级真题词频，部分为折算档位(非官方精确次数)，<b>可在 groups.js 里改</b>。回退：删掉 <code>D:\vocab\groups.js</code> 的引用即可。</div>
+  <div class="fld"><b>🧩 口诀排版 / 遮盖范围</b><br>口诀页四段式：<b>📌提纲</b>常显。勾「🙈遮盖释义」后，用旁边的<b>「遮盖范围」下拉</b>选遮哪些：<b>露口诀·遮知识点+解析</b> / 全遮 / 只遮解析 / 全显示。点击或(开悬停)鼠标移过即显示被遮部分。口诀库 2027+新增10。</div>
+  <div class="fld"><b>📝 抽背标签</b><br>来自 天天/小亮 抽背合集共 <b>3908 条</b>，<b>来源不合并</b>（科目=「天天·内科」等8类，可分开选），按原文序号排序、已去水印、<b>选择题</b>标蓝签并保留选项+答案。勾「🙈遮盖释义」→问题显、答案遮，点击/悬停看答案，支持科目筛选+背诵/测试/记忆曲线。科目/卡片均按 <b>生理→病理→内科→外科→生化</b> 排列；<b>选定某一单科时，按 PDF 原文先后排序</b>（即卡片右上 <b># 号</b>递增，比原始题号更可靠）。抽背「天天」在前「小亮」在后。</div>
+  <div class="fld"><b>🖍 自由标注（高亮+遮盖）</b><br>· 勾「🖍划重点」→选中释义/答案文字→<b>标黄</b>；勾「🙈标遮盖」→选中→<b>遮盖</b>(鼠标移过才显)。<br>· <b>删除</b>：开着标注模式时，点一下已标记的文字即可移除。<br>· 「🔖 我的标注」：列出所有标注、可<b>搜索</b>、点条目<b>跳转</b>。<br>· 标注自动保存、导出会带上；改内容用卡片 ✏️ 编辑。</div>
+  <div class="fld"><b>🎨 背景色</b><br>工具栏「🎨」取色器或「背景预设」下拉(护眼绿/米黄/淡蓝/深色等)可改背景，自动记住；点「默认」恢复。</div>
+  <div class="fld"><b>📖 背诵 / 🎯 测试 / ✍️ 默写 的范围</b><br>这三个都<b>只针对你当前的筛选</b>：口诀页先选「科目/章节」，单词页先选「来源」或搜索——选好再点背诵/测试/默写，就只练这部分。</div>
+  <div class="fld"><b>📤 导出到 Anki</b><br>先点「☑ 多选」逐个勾选(或「全选当前」)，再点「📤 导出到Anki」→ 把<b>选中项</b>导进 Anki「口诀单词本::<分类>」(问答题：正面=单词/知识点，背面=音标+释义/口诀)；没勾选则导当前筛选。需 Anki 开着、装了 AnkiConnect。导错可在 Anki 删「口诀单词本」牌组或让AI一键删。</div>
+  <div class="fld"><b>⚠️ 注意事项</b><br>· 别清浏览器缓存、别用无痕窗口，否则标注丢失<br>· 改了没生效：关窗口重开，看标题版本号<br>· 发音需联网，且要用桌面图标(http)打开，file:// 发不出声</div>
+  <div style="margin-top:12px"><button class="btn" onclick="closeEdit()">关闭</button> <button class="btn" style="background:#276749;color:#fff" onclick="window.open('使用说明.html')">📖 打开完整使用说明</button></div>`;
+ document.getElementById('edit').style.display='flex';
+}
+function resetAll(){if(!confirm('放弃所有自定义改动+背诵记录+高亮,恢复内置?'))return;S={ov:{},del:{},added:[]};LEARN={};HL={};save();saveL();saveHL();render()}
+function showMarks(){const ids=Object.keys(HL).filter(id=>HL[id]&&HL[id].trim());if(!ids.length){alert('还没有任何标注。\n开「🖍划重点」或「🙈标遮盖」后，选中释义/答案里的文字即可标注；再点已标注的文字可删除。');return}
+ document.getElementById('editbox').innerHTML=`<h2>🔖 我的标注 (${ids.length})</h2><input id="mkq" placeholder="搜索标注内容…" oninput="renderMarkList()" style="width:100%;padding:7px;margin-bottom:8px;border:1px solid #ccc;border-radius:6px"><div id="mklist"></div><div style="margin-top:10px;font-size:12px;color:#888">点条目跳到该项；删除：开标注模式后点已标记的文字。</div><div style="margin-top:12px"><button class="btn" onclick="closeEdit()">关闭</button></div>`;
+ document.getElementById('edit').style.display='flex';renderMarkList()}
+function renderMarkList(){const q=((document.getElementById('mkq')||{}).value||'').toLowerCase();const ids=Object.keys(HL).filter(id=>HL[id]);let rows=[];
+ for(const id of ids){const plain=HL[id].replace(/<[^>]+>/g,'');if(q&&plain.toLowerCase().indexOf(q)<0)continue;const it=findItem(id);const marks=[...HL[id].matchAll(/<(?:mark|span)[^>]*>([^<]+)<\/(?:mark|span)>/g)].map(m=>m[1]);const label=it?esc((it.w||it.tg||id)):esc(id);rows.push(`<div class="mkrow" onclick="jumpMark('${id}')"><b>${label}</b><div style="font-size:13px;color:#4a5bd0">${esc(marks.join(' / ')||plain.slice(0,40))}</div></div>`)}
+ document.getElementById('mklist').innerHTML=rows.join('')||'<div style="color:#888;padding:8px">无匹配</div>'}
+function jumpMark(id){closeEdit();const el=document.querySelector('.item[data-id="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='3px solid #f59e0b';setTimeout(()=>el.style.outline='',1600)}else toast('该项不在当前标签/筛选里，切过去再点')}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({s:S,learn:LEARN,hl:HL})],{type:'application/json'}));a.download='口诀单词本备份_'+today()+'.json';a.click()}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.s){S=o.s;LEARN=o.learn||{};HL=o.hl||{}}else S=o;save();saveL();saveHL();render();alert('导入成功')}catch(e){alert('文件无效')}};r.readAsText(f)}
+/* ===== 导出到 Anki (AnkiConnect) ===== */
+async function akApi(action,params){const r=await fetch('http://127.0.0.1:8765',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,params:params||{}})});const j=await r.json();if(j&&typeof j==='object'&&!Array.isArray(j)&&('error'in j)){if(j.error)throw new Error(action+': '+j.error);return j.result}return j}
+async function pickQAModel(){const names=await akApi('modelNames');let chosen=names.find(n=>n==='问答题')||names.find(n=>/问答/.test(n));if(!chosen){for(const n of names){try{const f=await akApi('modelFieldNames',{modelName:n});if(f&&f.length>=2){chosen=n;break}}catch(e){}}}if(!chosen)throw new Error('没找到含正反两栏的模型');const f=await akApi('modelFieldNames',{modelName:chosen});return{name:chosen,front:f[0],back:f[1]}}
+async function exportToAnki(){let arr=SEL.size?_arr.filter(it=>SEL.has(it.id)):_arr.slice();if(!arr.length){alert('当前没有内容可导出(可先「☑多选」勾选)');return}if(arr.length>800&&!confirm('当前筛选有 '+arr.length+' 条，全部导出较慢。\n点「取消」可先用搜索/科目/来源缩小范围。仍要导出请点确定。'))return;if(!confirm('把'+(SEL.size?'选中的':'当前')+ ' '+arr.length+' 条导出到 Anki「口诀单词本::<分类>」？\n需 Anki 已开、装了 AnkiConnect'))return;let model;try{model=await pickQAModel()}catch(e){return alert('连不上 Anki：'+e.message+'\n请确认 Anki 开着、AnkiConnect 已启用')}let ok=0,fail=0,dup=0;for(let i=0;i<arr.length;i++){const it=arr[i];try{let deck,front,back;if(tab==='word'){const src=it.src||'主词';deck='口诀单词本::单词::'+src;front=esc(it.w)+(it.f?(' <span style="color:#888">频'+it.f+'</span>'):'');back=((it.uk||it.us)?('['+esc(it.uk||'')+' / '+esc(it.us||'')+']<br>'):'')+esc(it.mean||'')}else if(tab==='kj'){deck='口诀单词本::口诀::'+(it.subj||'未分类');front='知识点：'+esc(it.tg);back='🔑 '+esc(it.kj)+(it.zsd?('<br>💡 '+esc(it.zsd)):'')}else{deck='口诀单词本::熟词僻义';front=esc(it.w)+'（熟词僻义）';back='僻义：'+esc(it.rare)+(it.demo?('<br>📌 '+esc(it.demo)):'')+(it.ex?('<br><i>'+esc(it.ex)+'</i>'):'')}await akApi('createDeck',{deck});const fields={};fields[model.front]=front;fields[model.back]=back;await akApi('addNote',{note:{deckName:deck,modelName:model.name,fields:fields,options:{allowDuplicate:false}}});ok++}catch(e){if(/duplicate|existing|已存在/i.test(e.message))dup++;else fail++}if(i%20===0)toast('导出中 '+(i+1)+'/'+arr.length+'  成功'+ok)}toast('完成：成功'+ok+' · 重复'+dup+' · 失败'+fail);alert('导出完成\n成功 '+ok+' 条\n重复跳过 '+dup+'\n失败 '+fail+'\n\n去 Anki 看「口诀单词本」牌组')}
+function toast(m){let t=document.getElementById('tt');if(!t){t=document.createElement('div');t.id='tt';t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;padding:9px 18px;border-radius:8px;z-index:200;opacity:0;transition:.3s';document.body.appendChild(t)}t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1500)}
+function orderArr(arr){if(document.getElementById('ordSel').value=='seq')return arr.slice();const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* 背诵 */
+let rQ=[],ri=0,rDone=0;
+function startRecite(){let arr=_arr.filter(it=>{const l=LEARN[it.id];return !(l&&l.known)});
+  if(document.getElementById('ordSel').value=='seq'){arr.sort((a,b)=>{const la=LEARN[a.id]||{},lb=LEARN[b.id]||{};return (la.due||'9999')<(lb.due||'9999')?-1:1})}else arr=orderArr(arr);
+  if(!arr.length){alert('没有可背诵内容');return}rQ=arr.slice(0,300);ri=0;rDone=0;showR()}
+function showR(){if(ri>=rQ.length){document.getElementById('rbox').innerHTML=`<h2>✅ 本轮背诵完成</h2><p>共 ${rDone} 条，已按记忆曲线排好下次</p><div style="margin-top:12px"><button class="btn" onclick="document.getElementById('recite').style.display='none'">完成</button></div>`;document.getElementById('recite').style.display='flex';return}
+  const it=rQ[ri];let front,back;
+  if(tab==='word'){front=esc(it.w)+'<div class="ph">'+esc(it.uk||'')+' '+esc(it.us||'')+'</div>';back=esc(it.mean||'')}
+  else if(tab==='kj'){front='知识点：'+esc(it.tg);back='🔑 '+esc(it.kj)+(it.zsd?('<br>💡'+esc(it.zsd)):'')}
+  else if(tab==='cb'){front='❓ '+esc(it.tg);back='✅ '+esc(it.kj)}
+  else{front=esc(it.w)+' <span class="tag">熟词僻义</span>';back='僻义：'+esc(it.rare)+(it.demo?('<br>📌'+esc(it.demo)):'')+(it.ex?('<br><i>'+esc(it.ex)+'</i>'):'')}
+  document.getElementById('rbox').innerHTML=`<h2>📖 背诵 ${ri+1}/${rQ.length}</h2><div class="rcard"><div class="rword">${front}</div><div style="margin:14px 0"><button class="btn" onclick="document.getElementById('rans').style.visibility='visible';this.style.display='none'">👁 显示释义</button></div><div class="rans" id="rans" style="visibility:hidden">${back}</div><div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${tab!=='kj'?`<button class="btn gray" onclick="say('${esc(it.w)}',true)">🔊</button>`:''}<button class="btn red" onclick="rJudge('${it.id}',0)">没掌握</button><button class="btn amber" onclick="rJudge('${it.id}',1)">在学</button><button class="btn green" onclick="rJudge('${it.id}',2)">已掌握</button><button class="btn" style="background:#4a5bd0" onclick="rKnown('${it.id}')">熟识</button></div></div>`;
+  document.getElementById('recite').style.display='flex';
+  if(auto()&&it.w)say(it.w,true)}
+function rJudge(id,n){const l=L(id);l.known=false;l.status=n;if(n==2)l.due='';else if(n==0){l.step=0;l.due=today()}else{l.step=Math.min(l.step+1,DAYS.length-1);l.due=plus(today(),DAYS[l.step])}saveL();rDone++;ri++;showR()}
+function rKnown(id){const l=L(id);l.known=true;l.due='';saveL();rDone++;ri++;showR()}
+/* 测试 */
+let tList=[],ti=0,tOk=0,tNo=0;
+function openTest(){const arr=_arr;if(!arr.length){alert('当前筛选没有内容');return}document.getElementById('tbox').innerHTML=`<h2>🎯 测试</h2><div class="fld"><label>抽几道</label><input id="tnum" type="number" value="20" min="1"></div><div style="margin-top:12px"><button class="btn" onclick="startTest()">开始</button> <button class="btn gray" onclick="document.getElementById('test').style.display='none'">取消</button></div>`;document.getElementById('test').style.display='flex'}
+function startTest(){let arr=orderArr(_arr);const n=Math.min(parseInt(document.getElementById('tnum').value)||20,arr.length);tList=arr.slice(0,n);ti=0;tOk=0;tNo=0;showT()}
+function showT(){if(ti>=tList.length){document.getElementById('tbox').innerHTML=`<h2>✅ 完成</h2><p>认识 ${tOk} · 忘记 ${tNo} · 正确率 ${Math.round(tOk/((tOk+tNo)||1)*100)}%</p><div style="margin-top:12px"><button class="btn" onclick="document.getElementById('test').style.display='none'">好</button></div>`;document.getElementById('test').style.display='flex';return}
+  const it=tList[ti];let f,b;if(tab==='word'){f=esc(it.w);b=esc(it.mean)}else if(tab==='kj'){f='知识点：'+esc(it.tg);b='口诀：'+esc(it.kj)}else if(tab==='cb'){f='❓ '+esc(it.tg);b='✅ '+esc(it.kj)}else{f=esc(it.w);b='僻义：'+esc(it.rare)}
+  document.getElementById('tbox').innerHTML=`<h2>🎯 ${ti+1}/${tList.length}</h2><div class="rcard"><div class="rword">${f}</div><div class="rans" id="tans" style="visibility:hidden">${b}</div><div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${tab!=='kj'?`<button class="btn gray" onclick="say('${esc(it.w)}',true)">🔊</button>`:''}<button class="btn red" onclick="tJ(false)">忘记</button><button class="btn green" onclick="tJ(true)">认识</button></div></div>`;document.getElementById('test').style.display='flex';if(auto()&&it.w)say(it.w,true)}
+function tJ(ok){if(ok)tOk++;else tNo++;ti++;showT()}
+/* 默写模式 */
+let dQ=[],di=0,dOk=0,dNo=0,dHintLv=0;
+function startDictation(){if(tab==='kj'||tab==='cb'){alert('默写只用于「单词/熟词僻义」标签，请先切到单词页');return}let arr=_arr.slice();if(!arr.length){alert('当前没有内容');return}dQ=orderArr(arr).slice(0,200);di=0;dOk=0;dNo=0;showD()}
+function showD(){if(di>=dQ.length){document.getElementById('rbox').innerHTML=`<h2>✅ 默写完成</h2><p>对 ${dOk} · 错 ${dNo} · 正确率 ${Math.round(dOk/((dOk+dNo)||1)*100)}%</p><div style="margin-top:12px"><button class="btn" onclick="document.getElementById('recite').style.display='none'">好</button></div>`;document.getElementById('recite').style.display='flex';return}
+  const it=dQ[di];const dir=(document.getElementById('dirSel')||{}).value||'zh2en';let body;
+  if(dir==='en2zh'){
+    body='<div style="font-size:22px;margin:10px 0">'+esc(it.w)+' <button class="btn small" onclick="say(\''+esc(it.w)+'\',true)">🔊</button></div><div class="ph">'+esc(it.uk||'')+' '+esc(it.us||'')+'</div><div id="dans" style="visibility:hidden;font-size:16px;margin:10px 0;color:#2c5282">'+esc(it.mean||it.rare||'')+'</div><div style="margin-top:10px;display:flex;gap:8px;justify-content:center"><button class="btn" onclick="document.getElementById(\'dans\').style.visibility=\'visible\'">显示释义</button><button class="btn green" onclick="dRecall(true)">记得</button><button class="btn red" onclick="dRecall(false)">忘了</button></div>';
+  }else{
+    const prompt=dir==='listen'?('<div style="font-size:16px;margin:10px 0">🔊 听发音拼单词 <button class="btn small" onclick="say(\''+esc(it.w)+'\',true)">再听</button></div>'):('<div style="font-size:18px;margin:10px 0">'+esc(hintOf(it))+'</div>'+(it.demo?('<div style="color:#975a16;font-size:13px;margin-bottom:8px">📌 '+esc(it.demo)+'</div>'):''));
+    body=prompt+'<div id="dhint" style="min-height:22px;color:#4a5bd0;font-size:15px;margin:6px 0"></div><div style="margin:12px 0"><input id="dinput" placeholder="输入英文单词后回车" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-size:16px;padding:8px;width:240px"></div><div id="dres" style="min-height:26px;margin:8px 0;font-size:15px"></div><div style="margin-top:10px;display:flex;gap:8px;justify-content:center"><button class="btn green" onclick="dCheck()">提交</button><button class="btn" style="background:#4a5bd0;color:#fff" onclick="dHint()">💡提示</button><button class="btn gray" onclick="dSkip()">不会/跳过</button></div>';
+  }
+  document.getElementById('rbox').innerHTML='<h2>✍️ 默写 '+(di+1)+'/'+dQ.length+' · '+({zh2en:'中/释义→英',en2zh:'英→中',listen:'听音→英'}[dir])+'</h2><div class="rcard">'+body+'</div>';
+  dHintLv=0;document.getElementById('recite').style.display='flex';
+  if(dir==='listen')say(it.w,true);
+  const inp=document.getElementById('dinput');if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==='Enter')dCheck()}}
+}
+function dRecall(ok){const it=dQ[di];if(ok)dOk++;else dNo++;const l=L(it.id);l.known=false;if(ok){l.step=Math.min(l.step+1,DAYS.length-1);l.due=plus(today(),DAYS[l.step])}else{l.step=0;l.due=today()}saveL();di++;showD();}
+function dCheck(){const it=dQ[di];const v=(document.getElementById('dinput').value||'').trim().toLowerCase();const ans=(it.w||'').trim().toLowerCase();const ok=v&&v===ans;document.getElementById('dres').innerHTML=ok?'<span style="color:#38a169">✔ 正确</span>':'<span style="color:#c53030">✘ 应为：<b>'+esc(it.w)+'</b></span>';if(ok)dOk++;else dNo++;const l=L(it.id);l.known=false;if(ok){l.step=Math.min(l.step+1,DAYS.length-1);l.due=plus(today(),DAYS[l.step])}else{l.step=0;l.due=today()}saveL();setTimeout(()=>{di++;showD()},ok?450:1300)}
+function dSkip(){const it=dQ[di];document.getElementById('dres').innerHTML='<span style="color:#975a16">答案：<b>'+esc(it.w)+'</b></span>';dNo++;const l=L(it.id);l.step=0;l.due=today();saveL();setTimeout(()=>{di++;showD()},1100)}
+function dHint(){const it=dQ[di];const w=(it.w||'');dHintLv++;let s='';
+  if(dHintLv===1)s='首字母 '+w.slice(0,1).toUpperCase()+' · 共 '+w.length+' 个字母';
+  else if(dHintLv===2)s='音标 '+esc(it.uk||it.us||'(无)');
+  else if(dHintLv===3)s='拼写 '+(w.length<=4?w.slice(0,1)+'…':w.slice(0,2)+'…'+w.slice(-2));
+  else s='答案 '+esc(w);
+  const h=document.getElementById('dhint');if(h)h.innerHTML='💡 '+s}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{tab=t.dataset.t;document.getElementById('q').value='';document.getElementById('kjSubj').dataset.ready='';shown=150;render()});
+['edit','test','recite'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{if(e.target.id==id)document.getElementById(id).style.display='none'}));
+document.getElementById('ver').textContent='v49';
+
+if(location.protocol==='file:'){const w=document.createElement('div');w.style.cssText='background:#fef3c7;color:#92400e;padding:8px 16px;text-align:center;font-size:13px';w.textContent='⚠️ file:// 打开无法发音。请关闭本窗口，双击桌面「口诀单词本」图标(走本地服务)重开。';document.body.insertBefore(w,document.body.firstChild)}
+function applyParams(){try{const p=new URLSearchParams(location.search);const t=p.get('tab');if(t&&['kj','cb','word','shuci'].includes(t)){tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
+const s=p.get('src');if(s){const sel=document.getElementById('srcSel');if([...sel.options].some(o=>o.value===s))sel.value=s;}
+const q=p.get('q');if(q)document.getElementById('q').value=q;shown=150;}catch(e){}}
+seedFav();applyParams();render();
+(function(){
+  var NEW='http://127.0.0.1:8778', OLD='http://127.0.0.1:8777';
+  if(location.hash==='#migrate' && location.origin===OLD){
+    var data={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('vbook_')===0)data[k]=localStorage.getItem(k);}
+    try{if(window.opener)window.opener.postMessage({type:'vbook_migration',data:data},NEW);}catch(e){}
+    var d=document.createElement('div');d.style.cssText='background:#2f855a;color:#fff;padding:12px;text-align:center;font-size:15px';d.textContent='✅ 已把旧数据发送给新版窗口，可关闭本页。';document.body.insertBefore(d,document.body.firstChild);return;
+  }
+  if(location.origin===NEW){
+    window.addEventListener('message',function(ev){
+      if(ev.origin!==OLD||!ev.data||ev.data.type!=='vbook_migration')return;
+      var d=ev.data.data||{},n=0;for(var k in d){if(k.indexOf('vbook_')===0){localStorage.setItem(k,d[k]);n++;}}
+      localStorage.setItem('vbook_migrated','1');alert('已迁移 '+n+' 项旧数据，即将刷新');location.reload();
+    });
+    var has=localStorage.getItem('vbook_learn_v1');
+    if(!has&&!localStorage.getItem('vbook_migrated')){
+      var b=document.createElement('div');b.style.cssText='background:#b7791f;color:#fff;padding:10px 16px;text-align:center;font-size:14px';
+      b.innerHTML='📦 若你在旧地址(8777)有学习记录，可一键搬过来：<button onclick="window.open(\'http://127.0.0.1:8777/index.html#migrate\')" style="margin-left:8px;padding:4px 12px;border:none;border-radius:6px;background:#fff;color:#b7791f;cursor:pointer;font-weight:bold">一键迁移旧数据</button> <span style="opacity:.85;font-size:12px">（没有旧数据可忽略此条）</span>';
+      document.body.insertBefore(b,document.body.firstChild);
+    }
+  }
+})();
+</script>
+<script>
+(function(){var P=/^(cuo_|mp_|vbook_|study_plan|liam_wb)/;
+function snap(){var s={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(P.test(k))s[k]=localStorage.getItem(k);}return s;}
+var localRev={},lastPush={},busy=false;
+function push(cb){var cur=snap(),ch={};for(var k in cur){if(cur[k]!==lastPush[k])ch[k]=cur[k];}
+ if(!Object.keys(ch).length){if(cb)cb();return;}
+ fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({store:ch})}).then(function(r){return r.json()}).then(function(j){lastPush=cur;if(j.revs)for(var k in j.revs)localRev[k]=j.revs[k];if(cb)cb();}).catch(function(){if(cb)cb();});}
+function tick(){if(busy)return;busy=true;
+ fetch('/load').then(function(r){return r.json()}).then(function(j){var store=j.store||{},revs=j.revs||{},remote=false;
+  for(var k in revs){if((localRev[k]||0)<revs[k]){if(localStorage.getItem(k)!==store[k]){localStorage.setItem(k,store[k]);remote=true;}localRev[k]=revs[k];lastPush[k]=store[k];}}
+  if(remote){location.reload();return;}
+  push(function(){busy=false;});
+ }).catch(function(){busy=false;});}
+window.__manualBackup=function(){push();};
+tick();setInterval(tick,4000);
+window.addEventListener('beforeunload',function(){var cur=snap(),ch={};for(var k in cur){if(cur[k]!==lastPush[k])ch[k]=cur[k];}if(Object.keys(ch).length)navigator.sendBeacon('/save',new Blob([JSON.stringify({store:ch})],{type:'application/json'}));});
+})();
+</script>
+</body>
+</html>

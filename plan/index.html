@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>记忆计划生成器</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:#0f1722;color:#e6edf3;min-height:100vh}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:#8fa6bd;font-size:13px;margin-bottom:18px}
+.panel{background:#1b2735;border:1px solid #2a3a4d;border-radius:14px;padding:18px;margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:5px}
+.f label{font-size:13px;color:#9fc5e8}
+.f input,.f select{background:#0f1722;border:1px solid #2a3a4d;color:#e6edf3;padding:8px 10px;border-radius:8px;font-size:14px;min-width:120px}
+.btn{background:#4a90d9;color:#fff;border:none;border-radius:8px;padding:9px 16px;cursor:pointer;font-size:14px}
+.btn.gray{background:#2a3a4d;color:#cbd5e0}
+.btn.green{background:#2f855a}
+.btn.amber{background:#b7791f}
+.btn.red{background:#9b2c2c}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.chk input{width:16px;height:16px}
+.restbox{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.restbox label{background:#0f1722;border:1px solid #2a3a4d;border-radius:8px;padding:5px 9px;font-size:13px;cursor:pointer}
+.restbox label.on{background:#b7791f;color:#fff;border-color:#b7791f}
+.stat{font-size:13px;color:#8fa6bd;margin:6px 0}
+.stat b{color:#e6edf3}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px}
+th,td{border:1px solid #2a3a4d;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#24313f;color:#9fc5e8;position:sticky;top:0}
+td .new{color:#68d391;font-weight:bold}
+td .rev{color:#f6ad55}
+.wk{color:#6b7d8f;font-size:11px}
+.today{background:#2a3f2a!important}
+.done td{color:#5a6b7c!important}
+.done td .new,.done td .rev{color:#4a7c59!important;text-decoration:line-through}
+.missed td:first-child{box-shadow:inset 3px 0 0 #9f7aea}
+.tblwrap{max-height:60vh;overflow:auto;border-radius:10px}
+.sec{margin:6px 0 2px;font-size:15px;font-weight:bold;color:#9fc5e8}
+.tip{font-size:12px;color:#8fa6bd;line-height:1.7;margin-top:8px}
+a.home{color:#4a90d9;text-decoration:none;font-size:13px}
+.bar2{height:16px;border-radius:8px;background:#33465c;overflow:hidden;display:flex;margin:8px 0}
+.bar2>i{height:100%}
+.bar2>i.g{background:#48bb78}.bar2>i.m{background:#9f7aea}
+.stbtn{width:28px;height:24px;border:1px solid #2a3a4d;background:#0f1722;color:#6b7d8f;border-radius:6px;cursor:pointer;font-size:13px;margin-right:3px}
+.stbtn:hover{border-color:#4a90d9}
+.stbtn.on{background:#48bb78;color:#fff;border-color:#48bb78}
+.stbtn.miss{color:#7c6ba0}.stbtn.miss.on{background:#9f7aea;color:#fff;border-color:#9f7aea}
+.curve{display:flex;align-items:flex-end;gap:2px;height:120px;overflow-x:auto;padding:6px 0;border-bottom:1px solid #2a3a4d}
+.curve .c{flex:0 0 auto;width:14px;background:#4a90d9;border-radius:2px 2px 0 0;min-height:2px}
+.legend{font-size:11px;color:#8fa6bd;margin-top:6px}
+@media print{
+  body{background:#fff;color:#000}
+  .panel,.tblwrap{border:none;background:#fff;max-height:none;overflow:visible}
+  .noPrint{display:none!important}
+  th{background:#eee;color:#000;position:static}
+  td,th{border:1px solid #999}
+  td .new{color:#1a7f37}.rev{color:#b45309}
+}
+@media(max-width:640px){.wrap{padding:16px 10px 60px}h1{font-size:20px}table{font-size:12px}th,td{padding:4px 5px}.f input,.f select{min-width:0;width:100%}.f{flex:1 1 46%}.btn{padding:7px 10px;font-size:13px}.curve{height:90px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="noPrint"><a class="home" href="../index.html">← 返回学习中心</a></div>
+  <h1>🧠 记忆计划生成器</h1>
+  <div class="sub">艾宾浩斯 / 自定义间隔 · 多计划保存切换 · 今日汇总 · 打卡 · 导CSV/ICS/打印（纯本地）</div>
+
+  <div id="todayAll"></div>
+  <div class="panel noPrint"><div class="sec">📚 已存计划</div><div id="lib"></div></div>
+
+  <div class="panel">
+    <details><summary style="cursor:pointer;font-size:15px;font-weight:bold;color:#9fc5e8">📘 操作说明（点开看怎么用）</summary>
+      <div style="font-size:14px;line-height:1.85;color:#cfdbe6;margin-top:10px">
+        <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:6px 0">🎯 这是什么</div>
+        把"要背多少 / 想几天学完"自动变成<b>一张每天做什么的复习计划表</b>，按艾宾浩斯遗忘曲线排好复习点；支持多份计划保存、每天打卡、负荷曲线、导出表格/日历/打印。全程<b>纯本地</b>，不联网、不上传，数据存在这台电脑的浏览器里。 计划进度会随错题/单词本一起<b>自动同步落盘到 <code>D:\学习备份\</code></b>（需本地服务在跑，双击任一学习图标即起）；换电脑/换浏览器时到「🏠学习中心」按 ⚠️注意事项 备份恢复即可。
+        <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">🚀 三步上手</div>
+        1️⃣ 在「表单」里填：<b>总量</b>（要学多少）、<b>开始日期</b>，再二选一——要么给<b>截止日期</b>（系统算每天学多少），要么给<b>每天量</b>（系统算哪天学完）。<br>
+        2️⃣ 选<b>记忆方案</b>（默认经典艾宾浩斯），点 <b>📅 生成计划</b>。<br>
+        3️⃣ 看「📅按日期」表知道每天学/复习什么；点 <b>💾 保存当前计划</b> 存进「📚已存计划」，以后每天只看顶部「📌 今日总任务」即可。
+        <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">🧩 每个输入框详解</div>
+        <b>计划名称</b>：用于导出文件(CSV/ics)的文件名，也显示在「今日总任务」里。<br>
+        <b>计划模式</b>：<b>按截止日期→算每天量</b>=你定何时学完，系统反推每天量（截止=学完<b>新内容</b>那天，复习仍会顺延到之后）；<b>按每天量→算结束日</b>=你定每天多少，系统算哪天学完。<br>
+        <b>开始 / 截止日期</b>：日历选择；截止仅在第一种模式出现。<br>
+        <b>总量</b>：要学的东西总数（单词数 / 资料页数 / 题目数…）。可用「📚从词库带入」自动填。<br>
+        <b>单位</b>：词 / 页 / 条 / 题 / 组 / 篇 / 知识点。<b>选「页」</b>会额外生成「📖 页码安排」表（见下）。<br>
+        <b>每天上限(0=不限)</b>：给"每天量"设上限。截止太赶时填个上限（如每天最多 80 词），若因此学不完会在概览橙色提示"要拖到哪天"。<br>
+        <b>每天新学量</b>：仅"按每天量"模式出现。<br>
+        <b>记忆方案 / 复习间隔</b>：间隔=学完后<b>第几天</b>复习，逗号分隔。预设：经典艾宾浩斯 1·2·4·7·15·30·60、长期稳记(加90·120)、短程冲刺(到15)、一周循环 1·3·7·15·30、翻倍法 1·2·4·8·16·32·64，或选「自定义」自己在间隔框里写。<br>
+        <b>目标每天最多N个单位</b>：给"建议每天上限"用的舒适阈值（默认150），负荷超过它就建议你把每天量降到多少。<br>
+        <b>休息日</b>：点选周几=这些天<b>不排新学</b>，复习自动顺延到最近非休息日。
+        <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">🗓 看懂生成的表</div>
+        <b>📅 按日期</b>：一行=一天，列出当天「🆕新学/新读」和「🔁复习(第几批/哪几页·R几)」，<b>今天高亮</b>；最左「打卡」列点 ✓/✗。<br>
+        <b>🗂 按批次</b>：一行=一批（每天学的那批），给出它的新学日和各复习轮(R1、R2…)的日期；选「页」时该表直接显示页码范围。<br>
+        <b>📖 页码安排</b>：仅单位=「页」时出现。每批=连续若干页(如 第1批 第1–50页)，按日期告诉你<b>每天新读哪几页、每个R回看哪几页</b>。<br>
+        <b>📆 第几天↔日期对照</b>：底部可展开，把"第N天"对到具体几号（隐藏日期模式下尤其有用）。
+        <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">📈 负荷曲线 & 建议上限</div>
+        生成后「每日负荷曲线」每根柱=当天要处理的单位数(新+复习)。<span style="color:#4a90d9">蓝=待办</span> <span style="color:#48bb78">绿=✓完成</span> <span style="color:#b794f4">紫=✗没完成</span>，<span style="color:#f56565">红框=高峰</span>。若高峰太高，概览会按"目标每天最多N"给一个<b>建议每天上限</b>，点「套用」自动填好重新生成，避免后期被复习压垮。
+        <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">✅ 打卡三态</div>
+        <b>✓完成</b>(绿) / <b>✗没完成</b>(紫，表示落下/要补) / 不点=<b>待办</b>(蓝)。再点同一个按钮可取消，点另一个则切换。顶部「今天✓ / 今天✗」一键记今天；进度条是<b>绿紫灰堆叠</b>，「🔥连续」只数✓完成的天（遇✗或漏掉会断）。打卡数据按"开始日+总量+每天量+间隔+休息日"分开记，多份计划互不干扰。
+        <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">🗂 多计划库 & 📌 今日总任务</div>
+        「生成」只是当前预览，<b>点「💾保存当前计划」</b>才存进「📚已存计划」(可存很多份，重名同参数会自动更新不重复)。<b>打开</b>把某份载回编辑、<b>删</b>移除。只要都保存了，顶部<b>「📌 今日总任务」</b>会把<b>当天所有已存计划</b>要做的合并成一张表，可逐条 ✓✗——这同一块内容也显示在「学习中心」首页；学习中心还会额外汇总<b>错题网站今日到期</b>数（错题在 8778 同域）。
+        <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">🙈 隐藏具体日期</div>
+        勾选后表里只写「第几天」，方便一轮轮反复套用同一计划；要落到具体日期就展开「第几天↔日期对照」。导出的 CSV/复制文本也会跟着只显示天数。
+        <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">📤 导出方式</div>
+        · <b>按日期 CSV</b>：列=日期(或第几天)/完成/新/复习；页模式含页码。带 BOM，Excel 打开不乱码。<br>
+        · <b>按批次 CSV</b>：每批的新学日、数量或页码范围、各R日期。<br>
+        · <b>导出 .ics</b>：每天一个全天事件，导入 Windows 日历 / Outlook / 手机即可到日提醒。<br>
+        · <b>打印 / 存PDF</b>：自动切换打印样式（隐藏表单，留表格）。<br>
+        · <b>复制文本</b>：纯文本计划，粘到备忘录。<br>
+        · <b>📤导出到Anki(带到期日)</b>：把每批"新学+各复习轮"建成提醒卡、按计划日期设到期日（需 Anki 开+AnkiConnect；答题后 Anki 按自身算法再排）。
+        <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">❓ 常见问题</div>
+        <b>改了数字没反应？</b> 任何改动后都要再点一次 <b>📅 生成计划</b>。<br>
+        <b>复习越到后期越多？</b> 正常——间隔越长，每天回看的批次累积；用「建议上限」或拆成多轮(如14天跑两遍)缓解。<br>
+        <b>换电脑/重装浏览器？</b> 计划库和打卡存在浏览器 localStorage，<b>不在文件里</b>——换环境前先「复制文本」或导 CSV 留底，或在新机器重新保存计划。<br>
+        <b>每天上限和截止日冲突？</b> 概览会橙色提示"学不完要到X日"，放宽上限或提前开始。<br>
+        <b>学习中心看不到新版？</b> 关掉重新双击「学习中心」图标，或按 Ctrl+Shift+R 强刷。
+        <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">💡 小技巧</div>
+        · 资料按页：单位选「页」→ 每天读哪几页、回看哪几页一目了然。<br>
+        · 背固定词表：用「📚从词库带入」选 写作高频/默写重点/熟词僻义 等，秒填。<br>
+        · 多科并行：每科各生成+保存一份，顶部「今日总任务」就是当天全部清单。<br>
+        · 想要"通用模板"：勾「隐藏日期」导出，套到下一轮用。
+      </div>
+    </details>
+  </div>
+
+  <div class="panel noPrint">
+    <div class="row">
+      <div class="f"><label>计划名称（用于导出文件名）</label><input id="name" value="我的记忆计划"></div>
+      <div class="f"><label>计划模式</label><select id="mode" onchange="toggleMode()"><option value="deadline">按截止日期→算每天量</option><option value="perday">按每天量→算结束日</option></select></div>
+      <div class="f"><label>开始日期</label><input type="date" id="start"></div>
+      <div class="f" id="endWrap"><label>截止（学完）日期</label><input type="date" id="end"></div>
+      <div class="f"><label>总量</label><input type="number" id="total" value="1000" min="1"></div>
+      <div class="f"><label>单位</label><select id="unit"><option>词</option><option>页</option><option>条</option><option>题</option><option>组</option><option>篇</option><option>知识点</option></select></div>
+      <div class="f"><label>📚 从词库带入数量</label>
+        <select id="vocabPick" onchange="pickVocab()">
+          <option value="">— 手动填写 —</option>
+          <option data-n="63">✏️写作高频 63</option>
+          <option data-n="63">🔄同义替换 63</option>
+          <option data-n="44">📈图表趋势 44</option>
+          <option data-n="69">🧩话题表达 69</option>
+          <option data-n="29">📬书信应用 29</option>
+          <option data-n="29">🗣论证句式 29</option>
+          <option data-n="22">🌱环境能源 22</option>
+          <option data-n="23">💻科技媒体 23</option>
+          <option data-n="26">🏛社会文化 26</option>
+          <option data-n="126">⭐默写重点(默认) 126</option>
+          <option data-n="210">🎯熟词僻义 210</option>
+          <option data-n="1020">📘TIME1000 全部 1020</option>
+          <option data-n="382">🆕TIME1000 仅新增 382</option>
+          <option data-n="6557">📗全部主词 6557</option>
+          <option data-n="9440">📚全部(不含TIME) 9440</option>
+        </select>
+      </div>
+      <div class="f"><label>每天上限(0=不限)</label><input type="number" id="cap" value="0" min="0"></div>
+      <div class="f" id="perWrap" style="display:none"><label>每天新学量</label><input type="number" id="perday" value="30" min="1"></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <div class="f"><label>记忆方案</label>
+        <select id="preset" onchange="applyPreset()">
+          <option value="1,2,4,7,15,30,60">经典艾宾浩斯（1·2·4·7·15·30·60天）</option>
+          <option value="1,2,4,7,15,30,60,90,120">长期稳记（+90·120天）</option>
+          <option value="1,2,4,7,15">短程冲刺（到15天）</option>
+          <option value="1,3,7,15,30">一周循环</option>
+          <option value="1,2,4,8,16,32,64">翻倍法</option>
+          <option value="custom">✏️ 自定义间隔…</option>
+        </select>
+      </div>
+      <div class="f"><label>复习间隔（天，逗号分隔）</label><input id="iv" value="1,2,4,7,15,30,60" style="min-width:240px"></div>
+      <div class="f"><label>目标每天最多N个单位</label><input type="number" id="target" value="150" min="1" style="min-width:120px"></div>
+    </div>
+    <div class="f" style="margin-top:12px"><label>休息日（点选=这天不排新内容，复习顺延）</label><div class="restbox" id="restbox"></div></div>
+    <div style="margin-top:12px"><label class="chk"><input type="checkbox" id="hideDate" onchange="if(DATA)render(DATA)"> 🙈 隐藏具体日期（只显示「第几天」）</label></div>
+    <div class="btns">
+      <button class="btn" onclick="gen()">📅 生成计划</button>
+      <button class="btn green" onclick="savePlan()">💾 保存当前计划</button>
+      <button class="btn gray" onclick="expCsv('date')">⬇ 按日期CSV</button>
+      <button class="btn gray" onclick="expCsv('batch')">⬇ 按批次CSV</button>
+      <button class="btn gray" onclick="expIcs()">📆 导出.ics</button>
+      <button class="btn green" onclick="exportPlanAnki()">📤 导出到Anki(带到期日)</button>
+      <button class="btn amber" onclick="window.print()">🖨 打印/PDF</button>
+      <button class="btn gray" onclick="copyTxt()">📋 复制文本</button>
+    </div>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script src="../vocab/data.js"></script>
+<script src="../vocab/extra.js"></script>
+<script src="../vocab/groups.js"></script>
+<script>
+function pad(n){return n<10?'0'+n:''+n}
+function dstr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function addDays(ds,n){const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+n);return dstr(d)}
+function wk(ds){return '周'+['日','一','二','三','四','五','六'][new Date(ds+'T00:00:00').getDay()]}
+function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+document.getElementById('start').value=dstr(new Date());
+document.getElementById('end').value=addDays(dstr(new Date()),30);
+var DATA=null, DONE={}, SIG='';
+
+var REST=[0,0,0,0,0,0,0];
+function buildRestBox(){const box=document.getElementById('restbox');box.innerHTML='';['日','一','二','三','四','五','六'].forEach(function(n,i){const l=document.createElement('label');if(REST[i])l.className='on';l.textContent='周'+n;l.onclick=function(){REST[i]=!REST[i];l.classList.toggle('on',REST[i]);if(DATA)render(DATA);};box.appendChild(l);});}
+buildRestBox();
+function restSet(){const s=new Set();REST.forEach((v,i)=>{if(v)s.add(i)});return s;}
+function isRest(d,set){return set&&set.size&&set.has(new Date(d+'T00:00:00').getDay());}
+function nextActive(d,set){let g=0;while(isRest(d,set)&&g<14){d=addDays(d,1);g++;}return d;}
+function countActive(start,end,set){let c=0,d=start;while(d<=end){if(!isRest(d,set))c++;d=addDays(d,1);}return c;}
+
+function toggleMode(){const m=document.getElementById('mode').value;document.getElementById('endWrap').style.display=(m==='deadline'?'flex':'none');document.getElementById('perWrap').style.display=(m==='perday'?'flex':'none');}
+toggleMode();
+function applyPreset(){const s=document.getElementById('preset');if(s.value!=='custom')document.getElementById('iv').value=s.value;}
+function pickVocab(){const s=document.getElementById('vocabPick');const o=s.options[s.selectedIndex];if(!o||!o.getAttribute('data-n'))return;document.getElementById('total').value=o.getAttribute('data-n');document.getElementById('unit').value='词';document.getElementById('name').value=o.textContent.replace(/[\s\d\-–()（）—]+$/,'').replace(/^[^\w\u4e00-\u9fa5]+/,'').trim()||'记忆计划';}
+function buildVocabPick(){try{if(!window.WORDS&&!window.EXTRA_WORDS)return;const W=(window.WORDS||[]).concat(window.EXTRA_WORDS||[]);const cnt=s=>W.filter(x=>x.src===s).length;const sel=document.getElementById('vocabPick');if(!sel)return;let h='<option value="">— 手动填写 —</option>';[['写作高频','✏️写作高频'],['同义替换','🔄同义替换'],['图表趋势','📈图表趋势'],['话题表达','🧩话题表达'],['书信应用','📬书信应用'],['论证句式','🗣论证句式'],['环境能源','🌱环境能源'],['科技媒体','💻科技媒体'],['社会文化','🏛社会文化']].forEach(g=>{const n=cnt(g[0]);if(n)h+='<option data-n="'+n+'">'+g[1]+' '+n+'</option>';});const fav=cnt('写作高频')+cnt('同义替换');h+='<option data-n="'+fav+'">⭐默写重点(默认) '+fav+'</option>';const sh=(window.SHUCI||[]).length;if(sh)h+='<option data-n="'+sh+'">🎯熟词僻义 '+sh+'</option>';const tw=W.filter(x=>x.src==='TIME1000').length,tn=W.filter(x=>x.src==='TIME1000'&&x._new).length;h+='<option data-n="'+tw+'">📘TIME1000 全部 '+tw+'</option><option data-n="'+tn+'">🆕TIME1000 仅新增 '+tn+'</option>';const main=(window.WORDS||[]).filter(x=>!x.src).length;h+='<option data-n="'+main+'">📗全部主词 '+main+'</option><option data-n="'+(window.WORDS||[]).length+'">📚全部(不含TIME) '+(window.WORDS||[]).length+'</option>';sel.innerHTML=h;}catch(e){}}
+
+function sched(start,N,k,iv,set){const batches=Math.ceil(N/k);const byDate={},byBatch=[];let cursor=start;
+  for(let b=0;b<batches;b++){while(isRest(cursor,set))cursor=addDays(cursor,1);const learn=cursor;cursor=addDays(cursor,1);const count=Math.min(k,N-b*k);
+    (byDate[learn]=byDate[learn]||{new:[],review:[]}).new.push({batch:b+1,count});const revs=[];
+    iv.forEach((d,idx)=>{const rd=nextActive(addDays(learn,d),set);(byDate[rd]=byDate[rd]||{new:[],review:[]}).review.push({batch:b+1,step:idx+1});revs.push({step:idx+1,date:rd});});
+    byBatch.push({batch:b+1,learnDate:learn,count,reviews:revs});}
+  return {batches,byDate,byBatch,finishDate:byBatch.length?byBatch[byBatch.length-1].learnDate:start};}
+function peakOf(start,N,c,iv,set){const s=sched(start,N,c,iv,set);const bc={};s.byBatch.forEach(x=>bc[x.batch]=x.count);let m=0;for(const d in s.byDate){let u=0;s.byDate[d].new.forEach(x=>u+=x.count);s.byDate[d].review.forEach(x=>u+=(bc[x.batch]||0));if(u>m)m=u;}return m;}
+function suggestCap(r){const set=new Set(r.rest||[]);const target=parseInt(document.getElementById('target').value)||150;if(peakOf(r.start,r.N,r.k,r.iv,set)<=target)return r.k;let lo=1,hi=r.k,ans=1;for(let it=0;it<40&&lo<=hi;it++){const mid=(lo+hi)>>1;if(peakOf(r.start,r.N,mid,r.iv,set)<=target){ans=mid;lo=mid+1}else hi=mid-1}return ans;}
+
+function build(){
+  const start=document.getElementById('start').value;const N=parseInt(document.getElementById('total').value)||0;
+  const unit=document.getElementById('unit').value;const mode=document.getElementById('mode').value;
+  let iv=document.getElementById('iv').value.split(',').map(s=>parseInt(s.trim())).filter(x=>x>0);
+  if(N<=0)return {err:'请输入正确的总量'};if(!iv.length)return {err:'间隔至少填一个正数（天）'};
+  const set=restSet();let k,activeDays=null;
+  if(mode==='deadline'){const end=document.getElementById('end').value;if(!end)return {err:'请选择截止日期'};activeDays=countActive(start,end,set);if(activeDays<1)activeDays=1;k=Math.ceil(N/activeDays);}
+  else{k=parseInt(document.getElementById('perday').value)||1;}
+  const cap=parseInt(document.getElementById('cap').value)||0;let capped=false;if(cap>0&&k>cap){k=cap;capped=true;}
+  const endv=(mode==='deadline')?document.getElementById('end').value:'';
+  const s=sched(start,N,k,iv,set);
+  return {start,N,k,iv,unit,mode,capped,rest:[...set].sort(),activeDays,endv,batches:s.batches,byDate:s.byDate,byBatch:s.byBatch,finishDate:s.finishDate,over:(endv?s.finishDate>endv:false)};
+}
+
+function sigOf(r){return r.start+'|'+r.N+'|'+r.k+'|'+r.iv.join(',')+'|'+(r.rest||[]).join(',');}
+function loadDone(sig){try{var o=JSON.parse(localStorage.getItem('mp_done_'+sig)||'{}');for(var k in o){if(o[k]===true||o[k]===1)o[k]='done'}DONE=o}catch(e){DONE={}}}
+function saveDone(){localStorage.setItem('mp_done_'+SIG,JSON.stringify(DONE))}
+function setDone(d,v){if(DONE[d]===v)delete DONE[d];else DONE[d]=v;saveDone();render(DATA);}
+function statBtns(d){const dv=DONE[d];return '<button class="stbtn'+(dv==='done'?' on':'')+'" title="完成" onclick="setDone(\''+d+'\',\'done\')">✓</button><button class="stbtn miss'+(dv==='missed'?' on':'')+'" title="没完成" onclick="setDone(\''+d+'\',\'missed\')">✗</button>';}
+function clearDone(){if(!DATA)return;if(confirm('清空当前计划的打卡记录？')){DONE={};saveDone();render(DATA);}}
+
+function render(r){
+  SIG=sigOf(r);loadDone(SIG);
+  const dates=Object.keys(r.byDate).sort();const today=dstr(new Date());
+  const hide=document.getElementById('hideDate').checked;
+  const rel=d=>Math.round((new Date(d+'T00:00:00')-new Date(r.start+'T00:00:00'))/86400000)+1;
+  const dt=d=>hide?('第'+rel(d)+'天'):d;
+  const bc={};r.byBatch.forEach(x=>bc[x.batch]=x.count);
+  const pagesOf=b=>((b-1)*r.k+1)+'–'+Math.min(b*r.k,r.N);const isP=r.unit==='页';
+  const loads=dates.map(d=>{let u=0;r.byDate[d].new.forEach(x=>u+=x.count);r.byDate[d].review.forEach(x=>u+=(bc[x.batch]||0));return u;});
+  const peak=Math.max.apply(null,loads)||0,peakIdx=loads.indexOf(peak);const sug=suggestCap(r);
+  const passed=dates.filter(d=>d<=today);const doneAll=dates.filter(d=>DONE[d]==='done').length;const missAll=dates.filter(d=>DONE[d]==='missed').length;
+  const pDone=passed.filter(d=>DONE[d]==='done').length,pMiss=passed.filter(d=>DONE[d]==='missed').length,pTodo=passed.length-pDone-pMiss;
+  const rate=passed.length?Math.round(pDone/passed.length*100):0,wg=rate,wm=passed.length?Math.round(pMiss/passed.length*100):0;
+  const dset=new Set(dates);let streak=0;for(let i=0;i<500;i++){const day=addDays(today,-i);if(DONE[day]==='done')streak++;else if(DONE[day]==='missed')break;else if(!dset.has(day))continue;else break;}
+
+  let h='<div class="panel"><div class="sec">📊 概览</div>';
+  h+='<div class="stat">总 <b>'+r.N+'</b> '+r.unit+' · 每天新学 <b>'+r.k+'</b> '+(isP?'页':r.unit)+(r.mode==='deadline'?'（按截止日倒推'+(r.activeDays?('，'+r.activeDays+'个有效日'):''):'')+(r.capped?'，已按上限封顶':'')+'）→ 共 <b>'+r.batches+'</b> 批'+(r.rest.length?(' · 休息:'+r.rest.map(d=>'周'+'日一二三四五六'[d]).join(' ')):'')+'</div>';
+  h+='<div class="stat">'+(hide?('学习期：第1天 ～ 第'+rel(r.finishDate)+'天；含复习共 '+dates.length+' 个安排日'):('学习期：'+r.start+' ～ '+r.finishDate+'；最晚复习 '+dates[dates.length-1]))+'</div>';
+  h+='<div class="stat">负荷高峰：<b>'+(hide?('第'+(peakIdx+1)+'天'):(dates[peakIdx]+' '+wk(dates[peakIdx])))+'，约 '+peak+' '+r.unit+'/天</b> · 目标下建议「每天上限」≈ <b>'+sug+'</b>'+((sug<r.k)?('　<button class="btn amber" style="padding:3px 10px;font-size:12px" onclick="applyCap('+sug+')">套用 '+sug+'</button>'):'　（已达标）')+'</div>';
+  if(r.mode==='deadline'&&r.over)h+='<div class="stat" style="color:#f6ad55">⚠️ 学完要到 '+r.finishDate+'，已<b>超过截止日</b>。</div>';
+  h+='<div class="stat" style="margin-top:10px">📊 打卡（已过'+passed.length+'天）：<span style="color:#48bb78">✓'+pDone+'</span> · <span style="color:#b794f4">✗'+pMiss+'</span> · 待办'+pTodo+' · 完成率<b>'+rate+'%</b> · 🔥连续<b>'+streak+'</b>天 · 全程 ✓'+doneAll+'/✗'+missAll+'</div>';
+  h+='<div class="bar2"><i class="g" style="width:'+wg+'%"></i><i class="m" style="width:'+wm+'%"></i></div>';
+  const qbtn='<span style="margin-left:4px"><button class="btn green" style="padding:3px 10px;font-size:12px" onclick="setDone(\''+today+'\',\'done\')">今天✓</button> <button class="btn" style="background:#9f7aea;color:#fff;padding:3px 10px;font-size:12px" onclick="setDone(\''+today+'\',\'missed\')">今天✗</button></span>';
+  const tv=r.byDate[today];
+  if(tv){const ns=tv.new.map(x=>isP?('第'+pagesOf(x.batch)+'页'):('第'+x.batch+'批('+x.count+r.unit+')')).join('、');const rs=tv.review.slice().sort((a,b)=>a.batch-b.batch||a.step-b.step).map(x=>(isP?('第'+pagesOf(x.batch)+'页'):('第'+x.batch+'批'))+'·R'+x.step).join('、');h+='<div class="stat">📌 今天('+today+' '+wk(today)+')：'+(DONE[today]==='done'?'【✅完成】':(DONE[today]==='missed'?'【⛔没完成】':''))+(isP?('新读 '+(ns||'无')+'；复习 '+(rs||'无')):('新学 '+(ns||'无')+'；复习 '+(rs||'无')))+' '+qbtn+'</div>';}
+  else h+='<div class="stat">📌 今天('+today+')：无安排 '+qbtn+'</div>';
+  h+='</div>';
+  const missed=dates.filter(d=>DONE[d]==='missed');
+  if(missed.length){h+='<div class="panel" style="border-color:#9f7aea"><div class="sec" style="color:#b794f4">⚠️ 待补（'+missed.length+' 天没完成）</div><div class="tblwrap" style="max-height:30vh"><table><tr><th style="width:130px">'+(hide?'第几天':'日期')+'</th><th>要补的内容</th><th style="width:70px">补完</th></tr>';
+    missed.forEach(d=>{const v=r.byDate[d];const ns=v.new.map(x=>isP?('第'+pagesOf(x.batch)+'页'):('第'+x.batch+'批')).join('、');const rs=v.review.slice().sort((a,b)=>a.batch-b.batch||a.step-b.step).map(x=>(isP?('第'+pagesOf(x.batch)+'页'):('第'+x.batch+'批'))+'·R'+x.step).join('、');h+='<tr><td>'+dt(d)+'</td><td class="rev">'+(ns?('新'+ns+' '):'')+(rs||'')+'</td><td><button class="btn green" style="padding:3px 8px;font-size:12px" onclick="setDone(\''+d+'\',\'done\')">补完✓</button></td></tr>';});
+    h+='</table></div></div>';}
+
+  h+='<div class="panel noPrint"><div class="sec">📈 每日负荷曲线（柱高=当天要处理的'+r.unit+'数）</div><div class="curve">';
+  dates.forEach((d,i)=>{const v=loads[i];const ht=Math.round(v/peak*110)||2;const isPk=(i===peakIdx);const st=DONE[d];const col=st==='missed'?'#9f7aea':(st==='done'?'#48bb78':'#4a90d9');h+='<div class="c" style="height:'+ht+'px;background:'+col+';'+(isPk?'box-shadow:inset 0 0 0 2px #f56565':'')+'" title="'+d+' '+wk(d)+'：'+v+' '+r.unit+(st==='done'?' ✓完成':(st==='missed'?' ✗没完成':''))+'"></div>';});
+  h+='</div><div class="legend">蓝=待办 · 绿=✓完成 · 紫=✗没完成 · 红框=高峰 · 悬停看详情。</div></div>';
+
+  h+='<div class="panel"><div class="sec">📅 按日期（每天做什么）<button class="btn gray" style="float:right;padding:3px 10px;font-size:12px" onclick="clearDone()">清空打卡</button></div><div class="tblwrap"><table><tr><th style="width:66px">打卡</th><th style="width:130px">'+(hide?'第几天':'日期')+'</th><th style="width:160px">🆕 '+(isP?'新读':'新学')+'</th><th>🔁 复习</th></tr>';
+  dates.forEach(d=>{const v=r.byDate[d];const ns=v.new.map(x=>isP?('第'+pagesOf(x.batch)+'页'):('第'+x.batch+'批('+x.count+r.unit+')')).join('、');const rs=v.review.slice().sort((a,b)=>a.batch-b.batch||a.step-b.step).map(x=>(isP?('第'+pagesOf(x.batch)+'页'):('第'+x.batch+'批'))+'·R'+x.step).join('、');h+='<tr class="'+(d===today?'today':'')+(DONE[d]==='done'?' done':'')+(DONE[d]==='missed'?' missed':'')+'"><td>'+statBtns(d)+'</td><td>'+dt(d)+(!hide?('<br><span class="wk">'+wk(d)+'</span>'):'')+'</td><td class="new">'+(ns||'—')+'</td><td class="rev">'+(rs||'—')+'</td></tr>';});
+  h+='</table></div></div>';
+
+  h+='<div class="panel"><div class="sec">🗂 按批次（每批复习日程）</div><div class="tblwrap"><table><tr><th style="width:90px">批次</th><th style="width:120px">新学</th><th style="width:110px">'+(isP?'页码范围':'数量')+'</th><th>复习（R1·R2…）</th></tr>';
+  r.byBatch.forEach(x=>{h+='<tr><td>第'+x.batch+'批</td><td>'+dt(x.learnDate)+(!hide?(' <span class="wk">'+wk(x.learnDate)+'</span>'):'')+'</td><td>'+(isP?('第'+pagesOf(x.batch)+'页'):x.count)+'</td><td>'+x.reviews.map(rv=>'R'+rv.step+' '+dt(rv.date)).join('　')+'</td></tr>';});
+  h+='</table></div><div class="tip">Rn=第n个复习点；休息日复习已顺延。</div></div>';
+
+  if(isP){
+    h+='<div class="panel"><div class="sec">📖 页码安排（每天读哪些页）</div><div class="tip">每批=连续'+r.k+'页：第1批 第'+pagesOf(1)+'页、第2批 第'+pagesOf(2)+'页…</div>';
+    h+='<div class="tblwrap"><table><tr><th style="width:66px">打卡</th><th style="width:130px">'+(hide?'第几天':'日期')+'</th><th style="width:180px">🆕 新读</th><th>🔁 复习（哪几页·R几）</th></tr>';
+    dates.forEach(d=>{const v=r.byDate[d];const np=v.new.map(x=>'第'+pagesOf(x.batch)+'页').join('、');const rp=v.review.slice().sort((a,b)=>a.batch-b.batch||a.step-b.step).map(x=>'第'+pagesOf(x.batch)+'页·R'+x.step).join('、');h+='<tr class="'+(d===today?'today':'')+(DONE[d]==='done'?' done':'')+(DONE[d]==='missed'?' missed':'')+'"><td>'+statBtns(d)+'</td><td>'+dt(d)+(!hide?('<br><span class="wk">'+wk(d)+'</span>'):'')+'</td><td class="new">'+(np||'—')+'</td><td class="rev">'+(rp||'—')+'</td></tr>';});
+    h+='</table></div></div>';
+  }
+
+  h+='<div class="panel"><details><summary style="cursor:pointer;font-size:15px;font-weight:bold;color:#9fc5e8">🗓 周视图矩阵（批次 × 复习轮，格='+(hide?'第几天':'日期')+'）</summary><div class="tblwrap" style="margin-top:10px"><table><tr><th>批次</th><th>新学</th>'+r.iv.map((_,i)=>'<th>R'+(i+1)+'</th>').join('')+'</tr>';
+  r.byBatch.forEach(x=>{h+='<tr><td>第'+x.batch+'批'+(isP?(' ('+pagesOf(x.batch)+'页)'):'')+'</td><td class="new">'+dt(x.learnDate)+'</td>'+x.reviews.map(rv=>'<td>'+dt(rv.date)+'</td>').join('')+'</tr>';});
+  h+='</table></div><div class="tip">横看每批的复习节奏，竖看某天要复习哪些批；打印贴墙很直观。</div></details></div>';
+  const total=Math.round((new Date(dates[dates.length-1]+'T00:00:00')-new Date(r.start+'T00:00:00'))/86400000);
+  h+='<div class="panel"><details><summary style="cursor:pointer;font-size:15px;font-weight:bold;color:#9fc5e8">📆 第几天 ↔ 日期 对照（点开，共 '+(total+1)+' 天）</summary>';
+  h+='<div class="tblwrap" style="max-height:46vh;margin-top:10px"><table><tr><th style="width:110px">第几天</th><th>日期</th></tr>';
+  const rset=new Set(r.rest||[]);for(let i=0;i<=total;i++){const cd=addDays(r.start,i);const off=rset.has(new Date(cd+'T00:00:00').getDay());h+='<tr class="'+(cd===today?'today':'')+'"><td>第'+(i+1)+'天</td><td>'+cd+' <span class="wk">'+wk(cd)+(off?' · 休':'')+'</span>'+(i===0?' <span class="wk">开始</span>':'')+'</td></tr>';}
+  h+='</table></div></details></div>';
+
+  document.getElementById('result').innerHTML=h;
+}
+function applyCap(c){document.getElementById('cap').value=c;gen();}
+function gen(){const r=build();if(r.err){alert(r.err);return}DATA=r;render(r);renderTodayBoard();document.getElementById('result').scrollIntoView({behavior:'smooth'});}
+
+/* ===== 计划库 ===== */
+function MP(){try{return JSON.parse(localStorage.getItem('mp_plans')||'[]')}catch(e){return[]}}
+function saveMP(a){localStorage.setItem('mp_plans',JSON.stringify(a))}
+function sigOfPlan(p){return p.start+'|'+p.N+'|'+p.k+'|'+p.iv.join(',')+'|'+(p.rest||[]).join(',');}
+function doneOfPlan(p){try{var o=JSON.parse(localStorage.getItem('mp_done_'+sigOfPlan(p))||'{}');for(var k in o){if(o[k]===true||o[k]===1)o[k]='done'}return o}catch(e){return{}}}
+function savePlan(){if(!DATA)return alert('请先生成计划');const p={pid:'p'+Date.now(),name:document.getElementById('name').value||'记忆计划',unit:DATA.unit,mode:DATA.mode,k:DATA.k,iv:DATA.iv.slice(),start:DATA.start,N:DATA.N,rest:(DATA.rest||[]).slice()};const a=MP();const sg=sigOfPlan(p);const ex=a.findIndex(x=>sigOfPlan(x)===sg);if(ex>=0){p.pid=a[ex].pid;a[ex]=p}else a.unshift(p);saveMP(a);renderLib();renderTodayBoard();alert('已保存到「📚已存计划」');}
+function delPlan(pid){if(!confirm('删除该已存计划？'))return;saveMP(MP().filter(x=>x.pid!==pid));renderLib();renderTodayBoard();}
+function openPlan(pid){const p=MP().find(x=>x.pid===pid);if(!p)return;document.getElementById('name').value=p.name;document.getElementById('unit').value=p.unit;document.getElementById('mode').value='perday';document.getElementById('perday').value=p.k;document.getElementById('cap').value=0;document.getElementById('total').value=p.N;document.getElementById('iv').value=p.iv.join(',');document.getElementById('preset').value='custom';REST=[0,0,0,0,0,0,0];(p.rest||[]).forEach(d=>REST[d]=1);buildRestBox();toggleMode();gen();}
+function renderLib(){const a=MP();const el=document.getElementById('lib');if(!el)return;if(!a.length){el.innerHTML='<div class="tip">还没保存计划。生成后点上方「💾 保存当前计划」存多份；只要都保存了，「📌今日总任务」就会汇总当天所有计划。</div>';return}let h='<table><tr><th>名称</th><th style="width:180px">规模</th><th style="width:80px">打卡</th><th style="width:150px">操作</th></tr>';a.forEach(function(p){const s=sched(p.start,p.N,p.k,p.iv,new Set(p.rest||[]));const dm=doneOfPlan(p);const dates=Object.keys(s.byDate).sort();const dn=dates.filter(d=>dm[d]==='done').length;h+='<tr><td>'+esc(p.name)+(p.rest&&p.rest.length?(' <span class="wk">休'+p.rest.map(d=>'周'+'日一二三四五六'[d]).join('')+'</span>'):'')+'</td><td class="wk">'+p.N+p.unit+' 每天'+p.k+' · '+s.batches+'批·'+dates.length+'天</td><td class="wk">'+dn+'/'+dates.length+'</td><td><button class="btn" style="padding:3px 9px;font-size:12px" onclick="openPlan(\''+p.pid+'\')">打开</button> <button class="btn red" style="padding:3px 9px;font-size:12px" onclick="delPlan(\''+p.pid+'\')">删</button></td></tr>';});h+='</table><div class="tip">共 '+a.length+' 份。「打开」会载入到上方编辑（按每天量模式，可微调再「保存」）。打卡按"开始日+总量+每天量+间隔+休息日"记忆，互不串。</div>';el.innerHTML=h;}
+
+/* ===== 今日总任务（跨所有已存计划） ===== */
+function renderTodayBoard(){const a=MP();const today=dstr(new Date());const el=document.getElementById('todayAll');if(!el)return;if(!a.length){el.innerHTML='';return}let rows=[],totNew=0,totRev=0;
+  a.forEach(function(p){const set=new Set(p.rest||[]);const s=sched(p.start,p.N,p.k,p.iv,set);const v=s.byDate[today];if(!v)return;const dm=doneOfPlan(p);const st=dm[today];const isP=p.unit==='页';const pg=b=>((b-1)*p.k+1)+'–'+Math.min(b*p.k,p.N);const ns=v.new.map(x=>isP?('第'+pg(x.batch)+'页'):('第'+x.batch+'批('+x.count+p.unit+')')).join('、');const rs=v.review.slice().sort((x,y)=>x.batch-y.batch||x.step-y.step).map(x=>(isP?('第'+pg(x.batch)+'页'):('第'+x.batch+'批'))+'·R'+x.step).join('、');rows.push({pid:p.pid,name:p.name,ns:ns,rs:rs,st:st});totNew+=v.new.length;totRev+=v.review.length;});
+  let h='<div class="panel"><div class="sec">📌 今日总任务 <span style="font-size:12px;color:#8fa6bd;font-weight:normal">'+today+' '+wk(today)+'</span></div>';
+  if(!rows.length){h+='<div class="tip">今天 '+today+' 在 '+a.length+' 份已存计划里都没有安排（还没开始 / 已复习完 / 休息日）。</div>';}
+  else{h+='<div class="stat">今天 <b>'+rows.length+'</b> 份计划有任务：共 '+totNew+' 批新 + '+totRev+' 批复习</div><div class="tblwrap" style="max-height:48vh"><table><tr><th style="width:66px">打卡</th><th style="width:150px">计划</th><th style="width:200px">🆕 新</th><th>🔁 复习</th></tr>';
+    rows.forEach(function(x){h+='<tr class="'+(x.st==='done'?'done':'')+(x.st==='missed'?' missed':'')+'"><td><button class="stbtn'+(x.st==='done'?' on':'')+'" onclick="setDonePlan(\''+x.pid+'\',\''+today+'\',\'done\')">✓</button><button class="stbtn miss'+(x.st==='missed'?' on':'')+'" onclick="setDonePlan(\''+x.pid+'\',\''+today+'\',\'missed\')">✗</button></td><td>'+esc(x.name)+'</td><td class="new">'+(x.ns||'—')+'</td><td class="rev">'+(x.rs||'—')+'</td></tr>';});
+    h+='</table></div><div class="tip">这里汇总当天所有已存计划的任务，逐份打✓/✗；与单份计划内的打卡是同一份数据。</div>';}
+  h+='</div>';el.innerHTML=h;}
+function setDonePlan(pid,d,v){const a=MP();const p=a.find(x=>x.pid===pid);if(!p)return;const sig=sigOfPlan(p);let o={};try{o=JSON.parse(localStorage.getItem('mp_done_'+sig)||'{}');for(var k in o){if(o[k]===true||o[k]===1)o[k]='done'}}catch(e){}if(o[d]===v)delete o[d];else o[d]=v;localStorage.setItem('mp_done_'+sig,JSON.stringify(o));renderTodayBoard();if(DATA&&sigOf(DATA)===sig)render(DATA);}
+
+/* ===== 导出 ===== */
+function safeName(){return (document.getElementById('name').value||'记忆计划').replace(/[\\/:*?"<>|]/g,'')}
+function expCsv(mode){if(!DATA)return alert('请先「生成计划」');const r=DATA;let rows=[];
+  const hide=document.getElementById('hideDate').checked;const rel=d=>Math.round((new Date(d+'T00:00:00')-new Date(r.start+'T00:00:00'))/86400000)+1;const dt=d=>hide?('第'+rel(d)+'天'):d;const isP=r.unit==='页';const pg=b=>((b-1)*r.k+1)+'–'+Math.min(b*r.k,r.N);
+  if(mode==='date'){rows.push(hide?['第几天','完成','新','复习']:['日期','星期','完成','新','复习']);Object.keys(r.byDate).sort().forEach(d=>{const v=r.byDate[d];const done=DONE[d]==='done'?'✔':(DONE[d]==='missed'?'✗':'');const ns=v.new.map(x=>isP?('第'+pg(x.batch)+'页'):('第'+x.batch+'批('+x.count+r.unit+')')).join('、');const rs=v.review.slice().sort((a,b)=>a.batch-b.batch||a.step-b.step).map(x=>(isP?('第'+pg(x.batch)+'页'):('第'+x.batch+'批'))+'·R'+x.step).join('、');rows.push(hide?[dt(d),done,ns,rs]:[d,wk(d),done,ns,rs]);});}
+  else{rows.push(['批次','新',(isP?'页码范围':'数量'),'复习日']);r.byBatch.forEach(x=>rows.push(['第'+x.batch+'批',dt(x.learnDate),isP?('第'+pg(x.batch)+'页'):x.count,x.reviews.map(rv=>'R'+rv.step+' '+dt(rv.date)).join(' ')]));}
+  const csv='\uFEFF'+rows.map(row=>row.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=safeName()+'-【'+(mode==='date'?'按日期':'按批次')+'】.csv';document.body.appendChild(a);a.click();a.remove();}
+function escIcs(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+function icsD(ds){return ds.replace(/-/g,'');}
+function expIcs(){if(!DATA)return alert('请先「生成计划」');const r=DATA;const now=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';let o=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MemoryPlan//CN','CALSCALE:GREGORIAN'];const isP=r.unit==='页';const pg=b=>((b-1)*r.k+1)+'–'+Math.min(b*r.k,r.N);
+  Object.keys(r.byDate).sort().forEach(d=>{const v=r.byDate[d];const ns=v.new.map(x=>isP?('第'+pg(x.batch)+'页'):('第'+x.batch+'批'+x.count+r.unit)).join('、');const rs=v.review.slice().sort((a,b)=>a.batch-b.batch||a.step-b.step).map(x=>(isP?('第'+pg(x.batch)+'页'):('第'+x.batch+'批'))+'·R'+x.step).join('、');const sm=(document.getElementById('name').value||'记忆计划')+' 新:'+(ns||'无')+' 复习:'+(rs||'无');o.push('BEGIN:VEVENT','UID:'+icsD(d)+'@mplan','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+icsD(d),'DTEND;VALUE=DATE:'+icsD(addDays(d,1)),'SUMMARY:'+escIcs(sm),'DESCRIPTION:'+escIcs('新:'+(ns||'无')+'\n复习:'+(rs||'无')),'END:VEVENT');});
+  o.push('END:VCALENDAR');const blob=new Blob([o.join('\r\n')],{type:'text/calendar;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=safeName()+'.ics';document.body.appendChild(a);a.click();a.remove();}
+async function ak(action,params){const r=await fetch('http://127.0.0.1:8765',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,params:params||{}})});const j=await r.json();if(j&&typeof j==='object'&&!Array.isArray(j)&&('error'in j)){if(j.error)throw new Error(j.error);return j.result}return j}
+async function exportPlanAnki(){
+  if(!DATA)return alert('请先生成计划');
+  const r=DATA;const name=document.getElementById('name').value||'记忆计划';const isP=r.unit==='页';const pg=b=>((b-1)*r.k+1)+'–'+Math.min(b*r.k,r.N);
+  const ev=[];r.byBatch.forEach(x=>{ev.push({b:x.batch,tag:'新学',date:x.learnDate});x.reviews.forEach(rv=>ev.push({b:x.batch,tag:'R'+rv.step,date:rv.date}));});
+  if(!confirm('将创建 '+ev.length+' 张「复习提醒」卡到 Anki 牌组「记忆计划::'+name+'」，并按计划日期设到期日。\n(数量可能较多；需 Anki 开着+AnkiConnect。 answering 后 Anki 会按自身算法再排)'))return;
+  let F,B,model;try{const names=await ak('modelNames');model=names.includes('问答题')?'问答题':(names.find(n=>/问答/.test(n))||names[0]);const f=await ak('modelFieldNames',{modelName:model});F=f[0];B=f[1];}catch(e){return alert('连不上 Anki：'+e.message)}
+  const deck='记忆计划::'+name;await ak('createDeck',{deck});
+  const notes=ev.map(e=>{const bb=r.byBatch[e.b-1];const fields={};fields[F]='【'+name+'】第'+e.b+'批 '+e.tag+(isP?(' 第'+pg(e.b)+'页'):'');fields[B]='间隔:'+r.iv.join(',')+'天\n新学日:'+bb.learnDate+'\n复习:'+bb.reviews.map(v=>'R'+v.step+' '+v.date).join(' ');return {deckName:deck,modelName:model,fields:fields,options:{allowDuplicate:false}};});
+  let ids;try{ids=await ak('addNotes',{notes});}catch(e){return alert('添加失败:'+e.message)}
+  const map={};ids.forEach((id,i)=>{if(id)map[id]=ev[i];});
+  const okIds=ids.filter(x=>x);if(!okIds.length)return alert('全部为重复卡，未新增。');
+  const info=await ak('notesInfo',{notes:okIds});
+  const t0=new Date();t0.setHours(0,0,0,0);const byDays={};
+  info.forEach(n=>{const e=map[n.noteId];if(!e||!n.cards||!n.cards.length)return;const d=Math.round((new Date(e.date+'T00:00:00')-t0)/86400000);(byDays[d]=byDays[d]||[]).push(n.cards[0]);});
+  let set=0;for(const d in byDays){try{await ak('setDueDate',{cards:byDays[d],days:String(d)});set+=byDays[d].length;}catch(e){}}
+  alert('完成：新增 '+okIds.length+' 张提醒卡，其中 '+set+' 张已按计划日期设到期。\n牌组: '+deck+'\n(重复的自动跳过)');
+}
+function copyTxt(){if(!DATA)return alert('请先「生成计划」');const r=DATA;const hide=document.getElementById('hideDate').checked;const rel=d=>Math.round((new Date(d+'T00:00:00')-new Date(r.start+'T00:00:00'))/86400000)+1;const dt=d=>hide?('第'+rel(d)+'天'):d;let t='【'+(document.getElementById('name').value||'记忆计划')+'】总'+r.N+r.unit+' 每天'+r.k+' 间隔'+r.iv.join(',')+'天'+(r.rest.length?' 休息:'+(r.rest.map(d=>'周'+'日一二三四五六'[d]).join('')):'')+'\n\n'+(hide?'按天序：':'按日期：')+'\n';Object.keys(r.byDate).sort().forEach(d=>{const v=r.byDate[d];const ns=v.new.map(x=>'第'+x.batch+'批').join('、');const rs=v.review.slice().sort((a,b)=>a.batch-b.batch||a.step-b.step).map(x=>'第'+x.batch+'批·R'+x.step).join('、');t+=dt(d)+(hide?'':' '+wk(d))+'  新:'+(ns||'-')+'  复习:'+(rs||'-')+(DONE[d]==='done'?' ✔':(DONE[d]==='missed'?' ✗':''))+'\n';});navigator.clipboard?navigator.clipboard.writeText(t).then(()=>alert('已复制')):(window.prompt('复制：',t));}
+
+renderLib();renderTodayBoard();buildVocabPick();
+(function(){try{const o=new URLSearchParams(location.search).get('open');if(o)openPlan(o);}catch(e){}})();
+</script>
+<script>
+(function(){var P=/^(cuo_|mp_|vbook_|study_plan)/;
+function snap(){var s={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(P.test(k))s[k]=localStorage.getItem(k);}return s;}
+var localRev={},lastPush={},busy=false;
+function push(cb){var cur=snap(),ch={};for(var k in cur){if(cur[k]!==lastPush[k])ch[k]=cur[k];}
+ if(!Object.keys(ch).length){if(cb)cb();return;}
+ fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({store:ch})}).then(function(r){return r.json()}).then(function(j){lastPush=cur;if(j.revs)for(var k in j.revs)localRev[k]=j.revs[k];if(cb)cb();}).catch(function(){if(cb)cb();});}
+function tick(){if(busy)return;busy=true;
+ fetch('/load').then(function(r){return r.json()}).then(function(j){var store=j.store||{},revs=j.revs||{},remote=false;
+  for(var k in revs){if((localRev[k]||0)<revs[k]){if(localStorage.getItem(k)!==store[k]){localStorage.setItem(k,store[k]);remote=true;}localRev[k]=revs[k];lastPush[k]=store[k];}}
+  if(remote){location.reload();return;}
+  push(function(){busy=false;});
+ }).catch(function(){busy=false;});}
+window.__manualBackup=function(){push();};
+tick();setInterval(tick,4000);
+window.addEventListener('beforeunload',function(){var cur=snap(),ch={};for(var k in cur){if(cur[k]!==lastPush[k])ch[k]=cur[k];}if(Object.keys(ch).length)navigator.sendBeacon('/save',new Blob([JSON.stringify({store:ch})],{type:'application/json'}));});
+})();
+</script>
+</body>
+</html>

@@ -102,7 +102,7 @@ span.mk:hover{background:#e2e8f0;color:#1e293b}
     <button class="btn gray small" onclick="toggleSelMode()">☑ 多选</button>
     <button class="btn gray small" onclick="selAll()">全选当前</button>
     <button class="btn small" style="background:#276749;color:#fff" onclick="exportToAnki()">📤 导出到Anki</button>
-    <button class="btn gray small" onclick="window.open('http://127.0.0.1:8778/hub.html')">🏠 学习中心</button>
+    <button class="btn gray small" onclick="location.href='../'">🏠 主页</button>
     <button class="btn gray small" onclick="resetAll()">恢复内置</button>
     <button class="btn gray small" onclick="showHelp()">❓ 帮助</button>
     <button class="btn gray small" onclick="window.open('使用说明.html')">📖 使用说明</button>
@@ -246,13 +246,16 @@ function delItem(id){if(!confirm('删除这条?'))return;if(id[0]==='u')S.added=
 function closeEdit(){document.getElementById('edit').style.display='none'}
 function showHelp(){
  document.getElementById('editbox').innerHTML=`<h2>📖 使用指南</h2>
- <div class="fld"><b>这是什么</b><br>纯本地网页，背口诀 / 单词 / 熟词僻义，带记忆曲线、发音、遮盖自测。不依赖AI、不联网也能用（只有发音要联网）。</div>
- <div class="fld"><b>🔌 换AI怎么操作</b><br>网站就是 <code>D:\\vocab</code> 里的网页文件。任何<b>能读写你电脑文件的AI</b>都能继续帮你改它（告诉它“网页在 D:\\vocab”）；纯聊天、不能碰文件的AI改不了代码，但<b>不影响你正常打开使用</b>。</div>
- <div class="fld"><b>📱 手机怎么用</b><br>① 把 <code>D:\\vocab</code> 拷到手机，用 Chrome 打开 index.html（离线，但 file:// 发音受限）<br>② 电脑开着服务时，手机连<b>同一WiFi</b>访问 <code>http://电脑IP:8778/vocab/index.html</code>（能发音）<br>③ 部署到 GitHub Pages，手机随时访问（需联网部署）<br>· 手机与电脑数据各自独立，用「导出/导入」同步</div>
-  <div class="fld"><b>💾 备份 / 同步 / 换电脑</b><br>你的掌握度/编辑/背诵记录都在<b>浏览器本地</b>。现在<b>改动会自动同步到本地服务并存一份到磁盘</b> <code>D:\学习备份\</code>（sync.json + 每30分钟历史快照），不用你记着导出。① 手动备份：点「导出」存 JSON；② 换电脑/换浏览器：带 <code>D:\学习备份\sync.json</code> 或导出的 JSON，用「导入」恢复。前提：本地服务在跑（双击桌面图标会自动起）。</div>
+ <div class="fld"><b>这是什么</b><br>在线背单词工具：口诀 / 单词 / 熟词僻义，带记忆曲线、发音、遮盖自测。进度存你浏览器，打开即用（发音需联网）。</div>
+ 
+ <div class="fld"><b>📱 手机怎么用</b>
+用手机浏览器打开本页网址 → 菜单里选「<b>添加到主屏幕</b>」，就像 App 全屏用。进度只存在<b>这台设备自己的浏览器</b>，和电脑各自独立；要迁移用工具栏「导出」存 JSON、到新设备「导入」。</div>
+  <div class="fld"><b>💾 备份 / 换设备</b>
+你的掌握度、编辑、背诵记录都存在<b>你自己浏览器</b>里（不上传、别人看不到）。<b>清缓存 / 换浏览器 / 换设备会丢</b>，所以：① 定期点工具栏「导出」存一份 JSON；② 换设备用「导入」恢复。公开网页版没有自动落盘，导出/导入是唯一迁移方式。</div>
   <div class="fld"><b>🖱 悬停显示 / 🖍 划重点</b><br>· 勾选「🙈遮盖释义」后，再勾「🖱悬停显示」→ 鼠标滑过被遮的释义自动显形；右侧下拉选「移开盖回」或「移开保持」。<br>· 原来的<b>点击显示</b>仍然有效。<br>· 勾「🖍划重点」→ 用鼠标选中释义里的文字，自动<b>标黄并保存</b>（下次打开还在）。导出备份会带上高亮。</div>
   <div class="fld"><b>✍️ 默写模式</b><br>点「✍️ 默写」→ 看中文释义，<b>手敲英文单词</b>回车判定，对/错自动计入记忆曲线。提示里若原本夹带该单词会<b>自动遮成＿＿</b>，不泄露答案。卡住时点「💡提示」逐级给：<b>首字母→音标→部分拼写→答案</b>。仅「单词/熟词僻义」标签可用。</div>
-  <div class="fld"><b>🏠 学习中心</b><br>点工具栏「🏠 学习中心」打开集中入口页(错题/单词/雅思/作文模板·句库/Anki/夸克英语笔记等一键跳转 + 今日计划 + 磁盘备份状态)。</div>
+  <div class="fld"><b>🏠 主页</b>
+点工具栏「🏠 主页」回到工作台首页（考研工作台 / 单词本 / 记忆计划 / 网站入口）。</div>
   <div class="fld"><b>📝 作文模板 / 📚 作文句库</b><br>工具栏「📝 作文模板」= 你的定制作文库（大作文四题型：图画/图表/图画+图表组合/材料，小作文全类型，含词块·范文·评分自检）；「📚 作文句库」= 娜拉/Fiona/Zachary/Loru 全部句子（约287个分块）按来源＋句位/标题<b>折叠分节、左侧目录可一键跳转</b>、顶部<b>关键词全库搜索</b>。两页可打印成PDF。<b>「单词」页顶部「来源」还内置了几个组</b>：✍️作文句型 75、🔤不规则动词 183、🔤实用口语 1564、🔤实用句型 10——选对应来源即可用<b>背诵/默写/遮盖/记忆曲线/导出Anki/标注</b>，与医学词库互不干扰（数据在 zuoju.js、ncego.js，删对应 script 引用即回退）。想再加句发我即可。</div>
   <div class="fld"><b>🔀 排序选项</b><br>顶部「顺序」下拉共 5 档：<b>顺序</b>(原始顺序，熟词僻义=原130在前、新增在后) · <b>按词频</b>(按真题出现频次 f) · <b>按考频</b>(单词页=考过优先再按频次；熟词僻义页=按🔥考频1–5档) · <b>按复习到期</b>(最近要复习的排最前) · <b>按首字母</b>。各标签页通用。</div>
   <div class="fld"><b>⭐ 默写重点（复习两遍）</b><br>每张词卡右侧 <b>☆</b> → 点一下变 <b>★</b>，把该词<b>克隆一份独立条目</b>到「来源=默写重点」组；<b>原词仍在原组</b>，两边各有记忆曲线=可复习两遍。再点 ★ 移出。<br>已预置：<b>写作高频 63 + 同义替换 63</b> 自动进默写重点；你也可在「单词/熟词僻义」任意卡点 ☆ 加自己的重点。切到「来源=默写重点」即可只默这一组。</div>

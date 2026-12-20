@@ -65,7 +65,7 @@ a.home{color:#4a90d9;text-decoration:none;font-size:13px}
 </head>
 <body>
 <div class="wrap">
-  <div class="noPrint"><a class="home" href="../index.html">← 返回学习中心</a></div>
+  <div class="noPrint"><a class="home" href="../index.html">← 返回主页</a></div>
   <h1>🧠 记忆计划生成器</h1>
   <div class="sub">艾宾浩斯 / 自定义间隔 · 多计划保存切换 · 今日汇总 · 打卡 · 导CSV/ICS/打印（纯本地）</div>
 
@@ -76,7 +76,7 @@ a.home{color:#4a90d9;text-decoration:none;font-size:13px}
     <details><summary style="cursor:pointer;font-size:15px;font-weight:bold;color:#9fc5e8">📘 操作说明（点开看怎么用）</summary>
       <div style="font-size:14px;line-height:1.85;color:#cfdbe6;margin-top:10px">
         <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:6px 0">🎯 这是什么</div>
-        把"要背多少 / 想几天学完"自动变成<b>一张每天做什么的复习计划表</b>，按艾宾浩斯遗忘曲线排好复习点；支持多份计划保存、每天打卡、负荷曲线、导出表格/日历/打印。全程<b>纯本地</b>，不联网、不上传，数据存在这台电脑的浏览器里。 计划进度会随错题/单词本一起<b>自动同步落盘到 <code>D:\学习备份\</code></b>（需本地服务在跑，双击任一学习图标即起）；换电脑/换浏览器时到「🏠学习中心」按 ⚠️注意事项 备份恢复即可。
+        把"要背多少 / 想几天学完"自动变成<b>一张每天做什么的复习计划表</b>，按艾宾浩斯遗忘曲线排好复习点；支持多份计划保存、每天打卡、负荷曲线、导出表格/日历/打印。全程<b>纯本地</b>，不联网、不上传，数据存在这台电脑的浏览器里。 计划进度会随错题/单词本一起<b>自动同步落盘到 <code>D:\学习备份\</code></b>（进度存你自己浏览器）；换电脑/换浏览器时用本页「导出」存 JSON、到新设备「导入」恢复。
         <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">🚀 三步上手</div>
         1️⃣ 在「表单」里填：<b>总量</b>（要学多少）、<b>开始日期</b>，再二选一——要么给<b>截止日期</b>（系统算每天学多少），要么给<b>每天量</b>（系统算哪天学完）。<br>
         2️⃣ 选<b>记忆方案</b>（默认经典艾宾浩斯），点 <b>📅 生成计划</b>。<br>
@@ -102,7 +102,7 @@ a.home{color:#4a90d9;text-decoration:none;font-size:13px}
         <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">✅ 打卡三态</div>
         <b>✓完成</b>(绿) / <b>✗没完成</b>(紫，表示落下/要补) / 不点=<b>待办</b>(蓝)。再点同一个按钮可取消，点另一个则切换。顶部「今天✓ / 今天✗」一键记今天；进度条是<b>绿紫灰堆叠</b>，「🔥连续」只数✓完成的天（遇✗或漏掉会断）。打卡数据按"开始日+总量+每天量+间隔+休息日"分开记，多份计划互不干扰。
         <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">🗂 多计划库 & 📌 今日总任务</div>
-        「生成」只是当前预览，<b>点「💾保存当前计划」</b>才存进「📚已存计划」(可存很多份，重名同参数会自动更新不重复)。<b>打开</b>把某份载回编辑、<b>删</b>移除。只要都保存了，顶部<b>「📌 今日总任务」</b>会把<b>当天所有已存计划</b>要做的合并成一张表，可逐条 ✓✗——这同一块内容也显示在「学习中心」首页；学习中心还会额外汇总<b>错题网站今日到期</b>数（错题在 8778 同域）。
+        「生成」只是当前预览，<b>点「💾保存当前计划」</b>才存进「📚已存计划」(可存很多份，重名同参数会自动更新不重复)。<b>打开</b>把某份载回编辑、<b>删</b>移除。只要都保存了，顶部<b>「📌 今日总任务」</b>会把<b>当天所有已存计划</b>要做的合并成一张表，可逐条 ✓✗——这同一块内容也可在主页查看。
         <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">🙈 隐藏具体日期</div>
         勾选后表里只写「第几天」，方便一轮轮反复套用同一计划；要落到具体日期就展开「第几天↔日期对照」。导出的 CSV/复制文本也会跟着只显示天数。
         <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">📤 导出方式</div>
@@ -117,7 +117,7 @@ a.home{color:#4a90d9;text-decoration:none;font-size:13px}
         <b>复习越到后期越多？</b> 正常——间隔越长，每天回看的批次累积；用「建议上限」或拆成多轮(如14天跑两遍)缓解。<br>
         <b>换电脑/重装浏览器？</b> 计划库和打卡存在浏览器 localStorage，<b>不在文件里</b>——换环境前先「复制文本」或导 CSV 留底，或在新机器重新保存计划。<br>
         <b>每天上限和截止日冲突？</b> 概览会橙色提示"学不完要到X日"，放宽上限或提前开始。<br>
-        <b>学习中心看不到新版？</b> 关掉重新双击「学习中心」图标，或按 Ctrl+Shift+R 强刷。
+        <b>看不到更新？</b> 按 Ctrl+Shift+R 强刷即可。
         <div style="color:#9fc5e8;font-weight:bold;font-size:15px;margin:14px 0 6px">💡 小技巧</div>
         · 资料按页：单位选「页」→ 每天读哪几页、回看哪几页一目了然。<br>
         · 背固定词表：用「📚从词库带入」选 写作高频/默写重点/熟词僻义 等，秒填。<br>

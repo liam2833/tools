@@ -60,7 +60,7 @@ a.card:active{transform:scale(.98)}
 var SK='share_sites_v1';
 function esc(x){return (x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function getSites(){try{var a=JSON.parse(localStorage.getItem(SK));if(a&&a.length)return a}catch(e){}
-  var def=[{n:'🍠 戒不掉甜食西综刷题网站',u:'https://rray1228.github.io/neike-306-tiku/',d:'内科306 在线题库'},{n:'🅰️ 雅思练习',u:'https://gtiipoi.github.io/ielts-practice/',d:'IELTS Atlas 在线刷题'}];
+  var def=[{n:'🍠 戒不掉甜食西综刷题网站',u:'https://rray1228.github.io/neike-306-tiku/',d:'内科306 在线题库'},{n:'🅰️ 雅思练习',u:'https://liam2833.github.io/ielts-practice/',d:'IELTS Atlas 在线刷题'},{n:'🅰️ 躺着学 igopx',u:'https://www.igopx.cn/',d:'雅思官方白金级合作·真题/预测'}];
   localStorage.setItem(SK,JSON.stringify(def));return def}
 function renderSites(){var a=getSites();document.getElementById('siteGrid').innerHTML=a.map(function(s,i){return '<div class="sitewrap"><a class="card" href="'+esc(s.u)+'" target="_blank" rel="noopener"><div class="t">'+esc(s.n)+'</div>'+(s.d?'<div class="d">'+esc(s.d)+'</div>':'')+'</a><span class="delx" onclick="delSite('+i+')" title="删除">✕</span></div>'}).join('')||'<div class="sub">还没有网站，点右上"＋ 添加网站"</div>'}
 function addSite(){var n=prompt('网站名称（可加 emoji，如 📚 XX题库）：');if(!n)return;var u=prompt('网址：');if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;var a=getSites();a.push({n:n.trim(),u:u.trim(),d:''});localStorage.setItem(SK,JSON.stringify(a));renderSites()}

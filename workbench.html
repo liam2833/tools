@@ -166,7 +166,7 @@ details.set,details.data summary{cursor:pointer;color:var(--acc);font-size:14px;
 
   <div class="card"><h3>📒 备忘录</h3><textarea id="notes" placeholder="随手记点什么…" oninput="saveNotes()"></textarea></div>
 
-  <details class="data"><summary>💾 数据（导出 / 导入 / 自动同步状态）</summary>
+  <details class="data"><summary>💾 数据（导出 / 导入）</summary>
     <div class="card">
       <div class="row"><button class="btn g sm" onclick="exportData()">⬇ 导出备份(JSON)</button><button class="btn sm" onclick="document.getElementById('impF').click()">⬆ 导入恢复</button><input type="file" id="impF" accept=".json" style="display:none" onchange="importData(this)"></div>
       <div class="mut" id="syncStat" style="margin-top:8px"></div>
@@ -187,7 +187,7 @@ details.set,details.data summary{cursor:pointer;color:var(--acc);font-size:14px;
       <b>✅ 待办</b>：没勾的自动留到第二天。<br>
       <b>💬 每日一句</b>：默认李在明语录；点"🔄换一句/自定义"可加自己的。<br>
       <b>📕🧠 联动</b>（仅本地版）：错题本未弄懂数、记忆计划负荷柱。<br>
-      <b>💾 数据</b>：导出/导入 JSON 备份；本地版自动同步到 <code>D:\学习备份\</code>。<br>
+      <b>💾 数据</b>：导出/导入 JSON 备份（进度存你自己浏览器，换设备用导入恢复）。<br>
       <b>📱 手机</b>：Chrome 打开→菜单"添加到主屏幕"，像 App 全屏用。<br>
       <span class="mut">所有数据只存你自己浏览器，不上传；改网页没生效就 Ctrl+F5 或看标题版本号。</span>
     </div>
@@ -320,7 +320,7 @@ function importData(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();
 
 // 磁盘自动同步（走本地服务 /save /load）
 var SYNCOK=false;
-function queueSync(){if(location.protocol==='file:')return;var v=localStorage.getItem(LS);if(v==null)return;var pl=JSON.stringify({store:{'liam_wb_v1':v}});try{fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:pl}).then(function(){var el=document.getElementById('syncStat');if(el)el.textContent='✅ 已自动同步到磁盘 D:\\学习备份\\（'+new Date().toLocaleTimeString()+'）'}).catch(function(){var el=document.getElementById('syncStat');if(el)el.textContent='⚠️ 自动同步失败（可能没起本地服务/离线）——可用上面“导出备份”'})}catch(e){}}
+function queueSync(){if(location.protocol==='file:')return;var v=localStorage.getItem(LS);if(v==null)return;var pl=JSON.stringify({store:{'liam_wb_v1':v}});try{fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:pl}).then(function(){var el=document.getElementById('syncStat');if(el)el.textContent='✅ 已自动同步到磁盘 D:\\学习备份\\（'+new Date().toLocaleTimeString()+'）'}).catch(function(){var el=document.getElementById('syncStat');if(el)el.textContent='📌 在线版：进度只存本浏览器，重要数据请定期「导出备份」'})}catch(e){}}
 function pullSync(){if(location.protocol==='file:')return;fetch('/load').then(r=>r.json()).then(function(o){var s=(o&&o.store)||{};if(s[LS]&&!localStorage.getItem(LS)){localStorage.setItem(LS,s[LS]);location.reload()}}).catch(function(){})}
 
 // 模考
